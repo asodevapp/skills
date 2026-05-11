@@ -10,7 +10,7 @@ skills/<skill-name>/SKILL.md
 
 Skill names match folder names and use lowercase letters, digits, and hyphens.
 
-The root `marketplace.json` describes the full ASO.dev skill pack for tools that consume plugin/marketplace manifests. `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` make the same pack installable as a Claude Code plugin marketplace.
+The root `marketplace.json` describes the full ASO.dev skill pack for tools that consume plugin/marketplace manifests. `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` make the same pack installable as a Claude Code plugin marketplace. Claude Code discovers skill folders automatically from the default `skills/` directory.
 
 ## Local Companion
 
@@ -63,6 +63,8 @@ claude
 ```
 
 Claude Code uses slash commands inside a `claude` session for marketplace installs; `claude install-skill github.com/...` is not the documented install command.
+
+For official Anthropic marketplace submission, use the Claude.ai or Console submission forms and the prepared fields in [`OFFICIAL_MARKETPLACE_SUBMISSION.md`](OFFICIAL_MARKETPLACE_SUBMISSION.md).
 
 Personal skills, available across projects:
 
@@ -149,8 +151,8 @@ The validator checks:
 - `name` and `description` exist
 - `name` matches the folder name
 - skill names use Codex-friendly lowercase hyphen format
-- `marketplace.json` parses and references every skill folder
-- `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` parse and reference every skill folder
+- `marketplace.json` parses and points to a plugin source
+- `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` parse using Claude Code's default `skills/` discovery
 - repository tool references in `tools/` exist and are non-empty
 
 Expected output:
