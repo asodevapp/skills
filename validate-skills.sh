@@ -83,7 +83,9 @@ marketplace_files.each do |marketplace_file|
   if marketplace
     failures << "#{marketplace_file}: missing name" if marketplace["name"].to_s.empty?
     failures << "#{marketplace_file}: missing owner.name" if marketplace.dig("owner", "name").to_s.empty?
-    failures << "#{marketplace_file}: missing metadata.version" if marketplace.dig("metadata", "version").to_s.empty?
+    marketplace_version = marketplace["version"].to_s
+    marketplace_version = marketplace.dig("metadata", "version").to_s if marketplace_version.empty?
+    failures << "#{marketplace_file}: missing version" if marketplace_version.empty?
 
     plugins = marketplace["plugins"]
     if !plugins.is_a?(Array) || plugins.empty?
@@ -95,21 +97,30 @@ marketplace_files.each do |marketplace_file|
           next
         end
 
+        source = plugin["source"]
+        failures << "#{marketplace_file}: plugins[#{index}].source is required" if source.to_s.empty?
+
         skills = plugin["skills"]
-        if !skills.is_a?(Array) || skills.empty?
-          failures << "#{marketplace_file}: plugins[#{index}].skills must be a non-empty array"
+        next if skills.nil?
+
+        unless skills.is_a?(Array) || skills.is_a?(String)
+          failures << "#{marketplace_file}: plugins[#{index}].skills must be a string or array when present"
           next
         end
 
+        skills = [skills] if skills.is_a?(String)
         expected_skills = skill_dirs.map { |dir| "./#{dir}" }
-        unknown_skills = skills - expected_skills
-        missing_skills = expected_skills - skills
+        explicit_skill_paths = skills.select { |path| path.end_with?("/SKILL.md") || File.file?(File.join(path, "SKILL.md")) }
+        unknown_skills = explicit_skill_paths - expected_skills
+        missing_skills = expected_skills - explicit_skill_paths
 
         unknown_skills.each do |skill_path|
           failures << "#{marketplace_file}: plugins[#{index}].skills references missing path #{skill_path}"
         end
-        missing_skills.each do |skill_path|
-          failures << "#{marketplace_file}: plugins[#{index}].skills is missing #{skill_path}"
+        if explicit_skill_paths.any?
+          missing_skills.each do |skill_path|
+            failures << "#{marketplace_file}: plugins[#{index}].skills is missing #{skill_path}"
+          end
         end
       end
     end
@@ -130,18 +141,25 @@ if File.file?(plugin_file)
     failures << "#{plugin_file}: missing version" if plugin["version"].to_s.empty?
 
     skills = plugin["skills"]
-    if !skills.is_a?(Array) || skills.empty?
-      failures << "#{plugin_file}: skills must be a non-empty array"
-    else
+    if skills
+      unless skills.is_a?(Array) || skills.is_a?(String)
+        failures << "#{plugin_file}: skills must be a string or array when present"
+        skills = []
+      end
+
+      skills = [skills] if skills.is_a?(String)
       expected_skills = skill_dirs.map { |dir| "./#{dir}" }
-      unknown_skills = skills - expected_skills
-      missing_skills = expected_skills - skills
+      explicit_skill_paths = skills.select { |path| path.end_with?("/SKILL.md") || File.file?(File.join(path, "SKILL.md")) }
+      unknown_skills = explicit_skill_paths - expected_skills
+      missing_skills = expected_skills - explicit_skill_paths
 
       unknown_skills.each do |skill_path|
         failures << "#{plugin_file}: skills references missing path #{skill_path}"
       end
-      missing_skills.each do |skill_path|
-        failures << "#{plugin_file}: skills is missing #{skill_path}"
+      if explicit_skill_paths.any?
+        missing_skills.each do |skill_path|
+          failures << "#{plugin_file}: skills is missing #{skill_path}"
+        end
       end
     end
   end
