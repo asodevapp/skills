@@ -2,7 +2,7 @@
 name: reviews-ratings
 description: "Use when the user wants to analyze, respond to, report, or improve App Store reviews and ratings in ASO.dev: negative reviews, ratings trend, review replies, review complaints, review health, product insights, uploaded review CSV analysis, sentiment, missing feature requests, or rating prompt strategy."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Review Management
@@ -19,6 +19,10 @@ Use this for review analysis, reputation management, reply drafts, complaint/rep
 6. Analyze review health, themes, response opportunities, and complaint/report eligibility.
 7. Validate with `validate_ai_companion_data` target `review` or `reviewList`.
 8. If asked to apply, fill drafts with `fill_review` or `fill_reviews`.
+
+## Competitor reviews with Data MCP
+
+Companion MCP reads and answers reviews of the user's own apps. For reviews of any App Store app, including competitors, use `queryAppReviews` on ASO.dev Data MCP (stored reviews, 9 credits per 100, filters: `countries`, `ratings`, `versions`, `keyword`, `has_reply`, `date_from`, `date_to`). Use it to mine competitor complaints and feature requests, not to reply.
 
 ## Fill fields
 

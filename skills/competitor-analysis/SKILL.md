@@ -2,7 +2,7 @@
 name: competitor-analysis
 description: "Use when the user wants to analyze App Store or Google Play competitors: competitor metadata, keywords, screenshots, ratings, reviews, category rank, update cadence, IAP/subscriptions, In-App Events, CPP/ad patterns, ASO.dev App Info, App Clash, Spy, or competitor gap analysis."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Competitor Analysis
@@ -18,6 +18,22 @@ Use these when the user provides data, exports, screenshots, or future API acces
 - Spy: keywords any app ranks for, including large competitor keyword sets.
 - Changelog: historical metadata, screenshots, icons, release notes, and release cadence.
 - Ads Intelligence: app ads, keyword ads, creatives, and CPP usage.
+
+## ASO.dev Data MCP
+
+With the `aso-dev-data` server connected (see `asodev-data-mcp`):
+
+| Need | Tool | Credits |
+|---|---|---:|
+| Category leaders with title, subtitle, description, IAPs, rating | `queryAppChartWithMeta` | 3 per 20 apps |
+| One competitor listing | `queryAppSummary` (stored) or `getAppDetailsLive` | 1 or 9 |
+| Competitor ranked keywords | `getAppKeywordRankingsCurrent` without keywords, `limit: 0` | 6 per 250 keywords |
+| Competitor keyword momentum | `getAppKeywordRankingsMovers` (`growing` or `falling`) | up to 20 |
+| Category rank history | `getAppRankingsHistory` | 3 per 25 rows |
+| Hourly chart movement after a release | `getAppChartHourlyHistory` with `app_ids` | 5 per 200 rows |
+| Competitor complaints | `queryAppReviews` with `ratings: [1, 2]` | 9 per 100 reviews |
+
+The App Store keyword field of a competitor is not public; infer coverage from ranked keywords and say so.
 
 ## Workflow
 

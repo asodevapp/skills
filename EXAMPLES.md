@@ -11,7 +11,7 @@ What ASO.dev skills are available? Group them by workflow.
 ```
 
 ```text
-Check whether the ASO.dev local AI Companion MCP is available.
+Check whether ASO.dev Companion MCP (aso-dev) and ASO.dev Data MCP (aso-dev-data) are connected.
 Tell me which current page data can be read, but do not fill anything.
 ```
 
@@ -192,29 +192,48 @@ Goal: increase annual plan adoption in US, UK, Canada, Australia, Germany, and F
 Suggest price architecture, rollout plan, ASO risks, communication notes, and what to monitor after launch.
 ```
 
-## Public API and MCP
+## Wizards
+
+### New app from category leaders
+
+```text
+Create an iPhone app called Habitly in Health & Fitness. Take the top 10 free apps in the US,
+find the keywords where the top 5 grew over 30 days, check the popularity of the best 12
+and fill English metadata about habit tracking. Show the credit estimate first and ask me
+before creating anything.
+```
+
+### Check my app
+
+```text
+Check my app 1234567890 in the US: metadata in all locales, repeated words across locales,
+low-rated reviews without a reply, ranked keywords, keywords that fell this week and the
+category rank for 30 days. Start with five quick wins, then ask before filling drafts.
+```
+
+## Developer API and MCP
+
+### Data MCP
+
+```text
+Using ASO.dev Data MCP, show which keywords app 1234567890 lost in the US over 7 days.
+Run a dry run first, then report the credits spent and the balance after.
+```
 
 ### Developer API
 
 ```text
 Re-check the ASO.dev Developer API OpenAPI document before answering.
-Summarize currently documented endpoints and generate a minimal integration checklist.
-Do not infer undocumented endpoints from local MCP tools.
-```
-
-### Partners API
-
-```text
-Re-check the ASO.dev Partners API OpenAPI document before answering.
-Show how I would call the documented live keyword ranking endpoint, including required auth/header assumptions from the docs.
-Mark anything unknown instead of inventing it.
+Write a weekly cron job that sends falling keywords for my apps to Slack, with dry-run
+cost estimation, Retry-After handling and the key read from ASO_DEV_API_KEY.
 ```
 
 ### MCP Safety Check
 
 ```text
-Explain which ASO.dev local MCP actions are read-only and which can fill drafts.
-Then inspect the current active page and tell me what data is available without making changes.
+Explain which ASO.dev Companion MCP tools only read, which stage drafts in ASO.dev,
+and which change App Store Connect or Google Play at once.
+Then inspect the selected app and tell me what data is available without making changes.
 ```
 
 ## Regression Checklist
@@ -223,7 +242,8 @@ Then inspect the current active page and tell me what data is available without 
 - Local MCP read paths are checked before drafting active-page changes.
 - Drafts show character counts for store metadata.
 - The agent waits for explicit approval before filling ASO.dev drafts.
-- Public API answers re-check OpenAPI and stay separate from local MCP.
+- Developer API answers re-check OpenAPI; Companion MCP is never asked for keyword ranks or popularity.
+- Data MCP calls show a credit estimate before large requests and report credits spent.
 - Screenshot and video prompts prioritize the first 2-3 screenshots and first 3 video seconds.
 - Review replies are grouped by theme before individual drafts.
 - Monetization prompts separate IAPs, subscriptions, pricing, and availability.

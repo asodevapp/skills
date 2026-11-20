@@ -12,19 +12,20 @@ Skill names match folder names and use lowercase letters, digits, and hyphens.
 
 The root `marketplace.json` describes the full ASO.dev skill pack for tools that consume plugin/marketplace manifests. `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` make the same pack installable as a Claude Code plugin marketplace. Claude Code discovers skill folders automatically from the default `skills/` directory.
 
-## Local Companion
+## ASO.dev MCP Servers
 
-The current live integration is the ASO.dev local AI Companion MCP:
+ASO.dev has two MCP servers. Skills use both and keep them apart:
 
-- `http://localhost:42111`
-- `http://127.0.0.1:42111`
+- **ASO.dev Companion MCP** (live): the local AI Companion server of the desktop app at `http://127.0.0.1:42111/mcp`, header `X-Client-Secret`, client key `aso-dev`. 108 tools for listings, reviews, prices, subscriptions, media, events, releases and new Apple apps. No API credits. It never returns keyword ranks or popularity.
+- **ASO.dev Data MCP** (in development): remote server at `https://mcp.aso.dev/mcp`, header `X-API-Key`, client key `aso-dev-data`. 29 tools, one per Developer API operation, named by `operationId`, charged in Developer API credits. Keyword ranks, movers, popularity, search results, charts, category ranks and stored reviews of any App Store app.
 
-The local MCP/Companion surface is not the ASO.dev product API. Do not assume the future API repeats MCP tool names, endpoints, payloads, or auth.
+Research with Data MCP, apply with Companion MCP. Public guide: https://aso.dev/tools/mcp-workflows/
 
 Technical references for tool surfaces live in `tools/`:
 
-- `tools/aso-dev-local-mcp.md` - current localhost MCP tools, endpoints, payloads, and safety rules.
-- `tools/asodev-public-api.md` - ASO.dev Developer API and Partners API OpenAPI sources, auth/header notes, and MCP separation rules.
+- `tools/aso-dev-local-mcp.md` - Companion MCP server, 108-tool catalog with effects and screen rules, prompts, workflows, HTTP endpoints and safety rules.
+- `tools/aso-dev-data-mcp.md` - Data MCP server, tool selection, credit-aware rules and client configuration.
+- `tools/asodev-public-api.md` - Developer API base URL, auth, limits, billing, errors and all 29 operations with prices.
 - `tools/asodev-product-surface-map.md` - public ASO.dev product surfaces mapped to skills.
 
 ## Install
@@ -165,8 +166,14 @@ All skills look valid.
 
 ### Tools and Integrations
 
-- `app-store-connect-mcp` - local MCP and localhost Companion workflow; detailed contract is in `tools/aso-dev-local-mcp.md`
-- `asodev-public-api` - Developer API and Partners API integration workflow; live OpenAPI sources and current sparse-contract notes are in `tools/asodev-public-api.md`
+- `app-store-connect-mcp` - ASO.dev Companion MCP (local AI Companion) workflow; detailed contract is in `tools/aso-dev-local-mcp.md`
+- `asodev-data-mcp` - ASO.dev Data MCP: keyword ranks, popularity, charts and reviews with credit-aware planning; see `tools/aso-dev-data-mcp.md`
+- `asodev-public-api` - Developer API integrations for scheduled jobs, BI and services; reference in `tools/asodev-public-api.md`
+
+### Wizards
+
+- `new-app-from-category` - study category leaders and their growing keywords, create the bundle ID and app record, and fill the first metadata draft
+- `aso-audit` in quick mode - check my app and suggest improvements with both MCP servers
 
 ### Core Workflow
 
@@ -210,41 +217,37 @@ All skills look valid.
 
 ## Current MCP Surfaces
 
-Detailed endpoints and payload examples are in `tools/aso-dev-local-mcp.md`.
+The full Companion MCP catalog (108 tools in 8 areas, with read, draft, store, ASO.dev-only and local-file effects) is in `tools/aso-dev-local-mcp.md`. The most used tools:
 
-The current local MCP supports these draft/read workflows:
-
-| Domain | Read | Fill/update draft |
+| Domain | Read | Change |
 |---|---|---|
-| Apple metadata | `get_editor_data` | `bulk_fill` |
-| Google metadata | `get_google_editor_data` | `bulk_fill_google` |
-| Featuring nomination | `get_nomination_data` | `fill_nomination` |
-| In-App Event | `get_app_event_data` | `fill_app_event` |
-| Single review | `get_review_data` | `fill_review` |
-| Review list | `get_reviews_data` | `fill_reviews` |
-| Project context | `get_project_context` | `save_project_context` |
+| Apple metadata | `get_editor_data` | `bulk_fill`, `create_editor_locales` (drafts) |
+| Google metadata | `get_google_editor_data` | `bulk_fill_google` (draft) |
+| Reviews | `get_reviews_data`, `get_google_reviews_data` | `fill_reviews`, `fill_google_reviews` (drafts); `submit_*` (store) |
+| Prices and subscriptions | `get_apple_subscription_pricing`, `get_google_pricing_data` | `fill_apple_subscription_prices`, `fill_google_prices` (drafts) |
+| In-App Event, nomination | `get_app_event_data`, `get_nomination_data` | `fill_app_event`, `fill_nomination` (drafts) |
+| New Apple app | `get_apple_app_setup` | `create_apple_bundle_id`, `create_apple_app` (store) |
 | Validation | `validate_ai_companion_data` | none |
 
-Planned MCP surfaces include IAP localization, subscription localization, pricing/availability, and later CPP/PPO.
+Data MCP tools are listed in `tools/aso-dev-data-mcp.md` with prices in `tools/asodev-public-api.md`.
 
 ## Public API Surfaces
 
 Detailed OpenAPI source links and separation rules are in `tools/asodev-public-api.md`.
 
-Current public API docs:
+ASO.dev has one public API, the Developer API. The Partners API was retired on 2026-11-20.
 
-- Developer API docs UI: `https://developer.aso.dev/docs/`
-- Developer API OpenAPI JSON: `https://developer.aso.dev/openapi/developer-v1.json`
-- Partners API docs UI: `https://partners.aso.dev/docs/`
-- Partners API OpenAPI JSON: `https://partners.aso.dev/openapi/partners-v1.json`
+- Docs UI: `https://developer.aso.dev/docs/`
+- OpenAPI JSON: `https://developer.aso.dev/openapi/developer-v1.json`
+- Base URL: `https://developer.aso.dev`, header `X-API-Key`
 
-These public APIs are separate from the local MCP. The current contracts are intentionally sparse and should be re-checked live before implementing API behavior.
+Re-check the live OpenAPI before implementing API behavior. Companion MCP tool names and payloads are unrelated to the API; Data MCP tools mirror the API operations.
 
 ## Operating Rule
 
 Skills follow this pattern:
 
-1. Read current state from local MCP when the surface exists.
+1. Read current state from Companion MCP when the surface exists, and data from Data MCP when the task needs ranks, popularity or charts.
 2. Draft only requested fields.
 3. Validate through `validate_ai_companion_data` when supported.
 4. Fill ASO.dev drafts only when the user explicitly asks.

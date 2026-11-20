@@ -1,0 +1,93 @@
+---
+name: new-app-from-category
+description: "Wizard for launching a new App Store app from category research: find the top apps of a category and country, collect their growing and ranked keywords, check popularity, create the bundle ID and App Store Connect app record, and fill the first metadata draft on a given theme. Use for requests like 'create a new app in category X, get the top competitors and their growing keywords, and fill the metadata about Y'."
+metadata:
+  version: 1.0.0
+---
+
+# New App from Category Leaders
+
+A guided workflow that combines ASO.dev Data MCP (research, credits) and ASO.dev Companion MCP (app setup and drafts, no credits). Ask for approval at every gate marked **Approve**.
+
+Read first: `asodev-data-mcp`, `app-store-connect-mcp`. For copy rules use `metadata-editor` and `keyword-coverage`.
+
+## Inputs
+
+Ask for anything missing before spending credits:
+
+- App name and theme or positioning (one sentence).
+- Category (name or App Store category ID) and country, default `US`.
+- Platform kit: `ios_app_store` (default), `macos_app_store` or `macos_dmg`.
+- Bundle identifier, SKU and primary locale for the app record.
+- Number of leaders to study (default 5 of the top 10 free) and credit budget (default 200).
+
+## Steps
+
+### 1. Category leaders (Data MCP)
+
+1. `getSupportedAppCategories` → category ID (1 credit). Skip if the user gave an ID.
+2. `queryAppChartWithMeta` with `type: free`, `limit: 10` (3 credits). Add `paid` or `grossing` only if the user asks.
+3. Summarize each leader: title, subtitle, rating, rating count, price, in-app purchases, and the promise in the first lines of the description.
+
+### 2. Leaders' keywords (Data MCP)
+
+1. Estimate first: `getAppKeywordRankingsMovers` with `dry_run: true` for one leader, multiply by the number of leaders, and show the total.
+2. **Approve** the research budget.
+3. For each chosen leader: `getAppKeywordRankingsMovers` with `direction: growing`, `period_days: 30`, `limit: 50` (up to 20 credits each). Optionally `getAppKeywordRankingsCurrent` without keywords and `limit: 0` for the full ranked set (6 per 250 keywords).
+4. Merge terms, count how many leaders rank for each, and drop brands, trademarks and irrelevant terms.
+5. Shortlist 10-15 terms that fit the theme. Check popularity with `getKeywordPopularityMetricsLatest` (6 each). For 2-3 key terms, `getCollectedKeywordSearchResults` shows who holds the top 10 (9 each).
+
+Without Data MCP: ask for an ASO.dev export of the leaders' keywords (Spy or Keywords) and continue from the file.
+
+### 3. App setup (Companion MCP)
+
+1. `get_apple_app_setup` with the bundle identifier and preset: read what exists and what is missing. Or start the built-in prompt `new-apple-app`.
+2. **Approve** creating account assets.
+3. `create_apple_bundle_id` with `confirmApply: true`, then `create_apple_app` with name, SKU, primary locale, preset and the exact provider or team ID from setup. `create_apple_app` uses the Apple ID session in ASO.dev; an API key alone cannot create an app record.
+4. Signing, profiles and builds stay with the user's toolchain; report them separately.
+
+### 4. First metadata draft (Companion MCP)
+
+1. Ask the user to open the new app's metadata editor in ASO.dev.
+2. `get_editor_data` to confirm the right app and see empty fields.
+3. Draft for the primary locale: title (30), subtitle (30), keywords (100, comma-separated, no spaces after commas, no words repeated from title or subtitle, no plurals of the same word), promotional text (170), description. Keep the brand in the title. Use the shortlisted terms by priority: strongest relevance and popularity in title and subtitle, the rest in keywords.
+4. `validate_ai_companion_data` with target `appMetadata`; fix blocking issues.
+5. Show the draft with character counts and which leader insight each choice comes from.
+6. **Approve**, then `bulk_fill` with `confirmApply: true`. If it returns `screen_required`, ask the user to open the editor.
+7. The user reviews and saves in ASO.dev. Nothing is submitted for review.
+
+### 5. After release
+
+Offer to add the chosen keywords to tracking with `updateKeywordList` (1 credit) once the app is live, and to re-run step 2 in 30 days.
+
+## Output
+
+```md
+# New app: <name>
+
+Category / country:
+Leaders studied:
+Credits used: <n> (balance after: <n>)
+
+## Leaders
+| Rank | App | Subtitle | Rating | What they promise |
+
+## Keyword shortlist
+| Keyword | Leaders ranking | Growing in | Popularity | Where it goes |
+
+## Draft metadata (<locale>)
+| Field | Text | Length |
+
+## Done in App Store Connect
+- Bundle ID:
+- App record:
+
+## Next steps
+```
+
+## Rules
+
+- Never copy a competitor's brand, title or distinctive wording.
+- Do not create anything in App Store Connect without explicit approval for that step.
+- Stay within the credit budget; ask before exceeding it.
+- Mark assumptions, and say which data came from which tool and date.

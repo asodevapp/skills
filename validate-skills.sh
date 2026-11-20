@@ -11,6 +11,7 @@ abort "No skill directories found." if skill_dirs.empty?
 failures = []
 
 required_tool_files = [
+  "tools/aso-dev-data-mcp.md",
   "tools/aso-dev-local-mcp.md",
   "tools/asodev-product-surface-map.md",
   "tools/asodev-public-api.md"

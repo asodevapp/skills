@@ -2,7 +2,7 @@
 name: keyword-research
 description: "Use when the user wants ASO keyword discovery or research: uploaded keyword/search query CSV analysis, Search Ads Popularity, keyword rankings, suggestions, difficulty, total app count, guided search, Search Term Rank Report, competitor keywords, keyword tracking lists, or ASO.dev Spy/Keywords data."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Keyword Research
@@ -18,6 +18,22 @@ When available, use ASO.dev keyword surfaces:
 - Search Term Rank Report: monthly Apple report by country/genre with genre rank and popularity metrics.
 - Competitors and App Info: competitor keyword ranking overview and top-position coverage.
 - SAP detector/anomaly context: avoid overreacting to platform-wide popularity shifts.
+
+## ASO.dev Data MCP
+
+When the `aso-dev-data` server is connected (see `asodev-data-mcp`), pull the numbers instead of asking for exports. Estimate credits with `dry_run: true` before loops.
+
+| Need | Tool | Credits |
+|---|---|---:|
+| Search popularity now | `getKeywordPopularityMetricsLatest` | 6 per keyword |
+| Popularity baseline since Sept 2025 | `getKeywordPopularityMetricsAverage` | 60 per keyword |
+| Who ranks in the top 10 | `getCollectedKeywordSearchResults` | 9 per keyword |
+| All keywords a competitor ranks for | `getAppKeywordRankingsCurrent` without keywords, `limit: 0` | 6 per 250 keywords |
+| Rising terms of a competitor | `getAppKeywordRankingsMovers` (`growing`, 30 days) | up to 20 |
+| Own ranks for candidates | `getAppKeywordRankingsCurrent` with keywords | 2.6 per keyword, half for own apps |
+| Start tracking chosen terms | `updateKeywordList` after approval | 1 |
+
+Difficulty, total app count and suggestions are not in the Developer API; use ASO.dev screens or exports for them.
 
 ## Workflow
 

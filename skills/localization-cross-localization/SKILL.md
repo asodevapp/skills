@@ -2,7 +2,7 @@
 name: localization-cross-localization
 description: "Use when the user wants to localize App Store or Google Play metadata, translate/adapt listings, expand to international markets, prioritize countries, adapt local keywords, localize screenshots, or use App Store cross-localization strategy."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Localization and Cross-Localization
@@ -31,6 +31,10 @@ Use these ASO.dev concepts when available:
 - Translation providers can include Google Translate, DeepL, OpenAI, Claude, or DeepSeek depending on the user's configured ASO.dev settings.
 
 Store listing localization and app UI string localization are related but different tasks. Do not imply the app UI is localized just because the store listing is localized.
+
+## Market data with Data MCP
+
+Before localizing for a new country, check demand with ASO.dev Data MCP when connected: `getSupportedKeywordCountries` (1 credit), `getKeywordPopularityMetricsLatest` for candidate local terms (6 each), and `getCollectedKeywordSearchResults` for who holds the top 10 (9 each). Then use Companion MCP: `create_editor_locales`, `bulk_fill`, and `validate_ai_companion_data` to catch words repeated across locales indexed in the same country.
 
 ## Market prioritization
 

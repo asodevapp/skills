@@ -1,14 +1,14 @@
 # ASO.dev Product Surface Map
 
-Public ASO.dev docs checked on 2026-05-02 for skill coverage.
+Public ASO.dev docs checked on 2026-05-02 for skill coverage; MCP and API rows updated on 2026-11-20.
 
 ## Covered by Skills
 
 | ASO.dev surface | Skill coverage | Notes |
 |---|---|---|
-| AI Companion MCP | `app-store-connect-mcp`, `tools/aso-dev-local-mcp.md` | Localhost MCP/Companion for editor reads and draft fills. |
-| Developer API | `asodev-public-api`, `tools/asodev-public-api.md` | Public OpenAPI surface for developer-facing integrations; currently sparse and expected to expand. |
-| Partners API | `asodev-public-api`, `keyword-research`, `keyword-coverage`, `tools/asodev-public-api.md` | Public OpenAPI surface for partner-facing integrations; current snapshot includes dictionaries and live keyword rankings. |
+| ASO.dev Companion MCP (AI Companion) | `app-store-connect-mcp`, `tools/aso-dev-local-mcp.md` | Local MCP in the desktop app: 108 tools for listings, reviews, prices, subscriptions, media, events, releases and new Apple apps; drafts and store actions with approval. |
+| ASO.dev Data MCP | `asodev-data-mcp`, `new-app-from-category`, `aso-audit`, `keyword-research`, `competitor-analysis`, `tools/aso-dev-data-mcp.md` | Remote MCP over the Developer API (in development): 29 tools, Developer API credits. |
+| Developer API | `asodev-public-api`, `tools/asodev-public-api.md` | The only public API: 29 operations for keyword ranks, search results, popularity, charts, category ranks, app details, reviews, projects and tracking lists. The Partners API was retired on 2026-11-20. |
 | Applications / Projects | `app-context`, `current-metadata-fetch`, `metadata-editor` | Project app list, pinned/unpinned apps, `.p8` API-key app discovery, app switching, base locale, bundle ID, version, and app state. |
 | Metadata Editor / Bulk Editor | `current-metadata-fetch`, `metadata-editor`, `metadata-validation`, `localization-cross-localization`, `keyword-coverage`, `app-store-connect-mcp` | App Store metadata workflow for versions, localizations, keyword metrics/suggestions, validation, import/export, Fastlane, direct App Store Connect save, review submission, and AI Companion draft fills. |
 | Cross Localization | `localization-cross-localization`, `keyword-coverage` | App Store cross-locales and market adaptation. |
@@ -61,8 +61,9 @@ Public ASO.dev docs checked on 2026-05-02 for skill coverage.
 - `https://aso.dev/blog/calendar/`
 - `https://developer.aso.dev/docs/`
 - `https://developer.aso.dev/openapi/developer-v1.json`
-- `https://partners.aso.dev/docs/`
-- `https://partners.aso.dev/openapi/partners-v1.json`
+- `https://aso.dev/metadata/mcp-server/`
+- `https://aso.dev/tools/developer-api-mcp/`
+- `https://aso.dev/tools/mcp-workflows/`
 
 ## Not Yet Modeled as Separate Skills
 

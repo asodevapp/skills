@@ -1,37 +1,36 @@
 ---
 name: asodev-public-api
-description: "Use when the user asks about ASO.dev public APIs, Developer API, Partners API, OpenAPI docs, API keys, integration endpoints, request/response schemas, or how an external system should call ASO.dev outside the local AI Companion MCP."
+description: "Use when the user asks about the ASO.dev Developer API: API keys, credits, limits, OpenAPI docs, endpoints, request and response schemas, pricing per operation, dry runs, errors, scheduled reports, BI or service integrations, or how an external system should call ASO.dev. For interactive use of the same data in an AI client, see asodev-data-mcp."
 metadata:
-  version: 1.0.0
+  version: 2.0.0
 ---
 
-# ASO.dev Public API
+# ASO.dev Developer API
 
-Use this for external ASO.dev API integrations. This is separate from the local AI Companion MCP.
+ASO.dev has one public API, the Developer API. The Partners API was retired on 2026-11-20; do not describe it or use `partners.aso.dev`.
 
 ## Source of truth
 
-Read the repository reference before describing endpoints:
+1. `tools/asodev-public-api.md`: base URL, auth, limits, billing, errors and all 29 operations with prices.
+2. Live OpenAPI: `https://developer.aso.dev/openapi/developer-v1.json` (docs UI `https://developer.aso.dev/docs/`). Re-check it before quoting parameters or prices; it wins over the snapshot.
 
-- `tools/asodev-public-api.md`
+Do not invent endpoints, fields, permissions, limits or prices.
 
-Then check the live OpenAPI document for the requested surface:
+## Choose the surface
 
-- Developer API: `https://developer.aso.dev/openapi/developer-v1.json`
-- Partners API: `https://partners.aso.dev/openapi/partners-v1.json`
+| Need | Surface |
+|---|---|
+| Scheduled job, report, BI, own service, CI | Developer API (this skill) |
+| Questions in an AI chat or agent about ranks, charts, popularity, reviews | ASO.dev Data MCP (`asodev-data-mcp`) |
+| Edit listings, reply to reviews, stage prices in the desktop app | ASO.dev Companion MCP (`app-store-connect-mcp`) |
+| Large one-off dataset | Export from the ASO.dev app (Pro and Marketing) |
 
-The docs may be sparse while the API is being expanded. Do not invent endpoints, schemas, permissions, rate limits, or workflows that are not present in the current OpenAPI contract or supplied by the user.
+## Rules
 
-## Surface selection
-
-- Use Developer API when the user is building direct product/API integrations for their own ASO.dev account, projects, apps, or developer workflows.
-- Use Partners API when the user is integrating partner-facing features, partner API keys, shared partner access, dictionaries, or keyword ranking endpoints.
-- Use `app-store-connect-mcp` instead when the user wants to read or fill the active ASO.dev editor through localhost MCP.
-
-## Operating rules
-
-1. Treat live OpenAPI as canonical for paths, methods, auth, parameters, request bodies, and response schemas.
-2. Keep MCP and public API terminology separate.
-3. Use `X-API-Key` only as a placeholder name; never ask the user to paste secrets into long-lived skill files or project context.
-4. Preserve `X-Request-ID` when the user needs traceability.
-5. When an API surface is not yet available, say that it is not in the current OpenAPI contract and offer a save-ready integration plan based on the intended workflow.
+1. Base URL `https://developer.aso.dev`, header `X-API-Key`. Read the key from `ASO_DEV_API_KEY`; never put it in files, examples or chat.
+2. Access is in closed alpha and starts with Pro. From release, Pro includes 30,000 credits per month and Marketing 50,000.
+3. Use `dry_run=true` to estimate cost before loops or large pages; respect 120 requests per minute and 50,000 per day per key, plus 1 dry run per 3 seconds.
+4. Handle 429 with `Retry-After`, stop on 402, and log `request_id`.
+5. Use a separate key per job and set a monthly cap in the dashboard.
+6. Data is for the team's internal workflows; reselling or building a competing service is not allowed.
+7. When the user needs something the API does not offer (Apple Ads SOV, Google Play ranks, App Store Connect analytics, store changes), say it is not in the current contract and propose the closest workflow.
