@@ -17,7 +17,7 @@ The root `marketplace.json` describes the full ASO.dev skill pack for tools that
 ASO.dev has two MCP servers. Skills use both and keep them apart:
 
 - **ASO.dev Companion MCP** (live): the local AI Companion server of the desktop app at `http://127.0.0.1:42111/mcp`, header `X-Client-Secret`, client key `aso-dev`. 108 tools for listings, reviews, prices, subscriptions, media, events, releases and new Apple apps. No API credits. It never returns keyword ranks or popularity.
-- **ASO.dev Data MCP** (in development): remote server at `https://mcp.aso.dev/mcp`, header `X-API-Key`, client key `aso-dev-data`. 29 tools, one per Developer API operation, named by `operationId`, charged in Developer API credits. Keyword ranks, movers, popularity, search results, charts, category ranks and stored reviews of any App Store app.
+- **ASO.dev Data MCP** (in development): remote server at `https://mcp.aso.dev/mcp`, OAuth sign-in or a Developer API key (`X-API-Key` or `Authorization: Bearer`), client key `aso-dev-data`. 29 tools, one per Developer API operation, named by `operationId`, charged in Developer API credits. Keyword ranks, movers, popularity, search results, charts, category ranks and stored reviews of any App Store app.
 
 Research with Data MCP, apply with Companion MCP. Public guide: https://aso.dev/tools/mcp-workflows/
 

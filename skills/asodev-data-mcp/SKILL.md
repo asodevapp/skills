@@ -2,7 +2,7 @@
 name: asodev-data-mcp
 description: "Use when an AI agent needs ASO.dev App Store data through ASO.dev Data MCP (server aso-dev-data): keyword rankings and movers, ranked keywords of an app or competitor, live or stored search results, search popularity, category charts and ranks, hourly chart history, app metadata of any app, stored reviews of any app, tracked keyword lists, or credit-aware planning of these calls."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # ASO.dev Data MCP
@@ -13,7 +13,7 @@ Reference: `tools/aso-dev-data-mcp.md` (server, tool selection, rules) and `tool
 
 ## Availability check
 
-Data MCP is in development (2026-11-20). Before planning calls, confirm the client lists tools of the `aso-dev-data` server. If not:
+Data MCP is in development (2026-11-20). Before planning calls, confirm the client lists tools of the `aso-dev-data` server. If it is configured but asks to sign in, tell the user how to sign in in their client (`/mcp` in Claude Code, `codex mcp login aso-dev-data`, `/mcp auth aso-dev-data` in Gemini CLI, Connect in Claude). If it is not connected:
 
 - say that Data MCP is not connected or not released yet;
 - offer an export from ASO.dev (Keywords, tracking list, Spy) or, for approved alpha users, the REST API;
