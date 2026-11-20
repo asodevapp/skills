@@ -11,15 +11,30 @@ A guided workflow that combines ASO.dev Data MCP (research, credits) and ASO.dev
 
 Read first: `asodev-data-mcp`, `app-store-connect-mcp`. For copy rules use `metadata-editor` and `keyword-coverage`.
 
+## Before you start
+
+Check with the user, and stop if something is missing:
+
+- Developer API access for the Data MCP research steps.
+- An Apple ID session in ASO.dev: the user signs in under **Developer -> Developer Portal** with their Apple ID, primary password and two-factor code. Only the user can do this, in the ASO.dev interface. Never ask for the password or the code in chat. An API key alone cannot create an app record.
+- An Apple role that can create apps: Account Holder, Admin or App Manager.
+
 ## Inputs
 
 Ask for anything missing before spending credits:
 
-- App name and theme or positioning (one sentence).
-- Category (name or App Store category ID) and country, default `US`.
+- Theme or positioning (one sentence), category (name or App Store category ID) and country, default `US`.
 - Platform kit: `ios_app_store` (default), `macos_app_store` or `macos_dmg`.
-- Bundle identifier, SKU and primary locale for the app record.
 - How deep to read the chart (default top 100 free) and the credit budget (default 200).
+
+Ask for these before creating anything, and repeat them back for confirmation:
+
+- **App name**: shown on the App Store, up to 30 characters, must not be used by another app. It can be a working name; the optimized title comes later through `bulk_fill`.
+- **Bundle ID** (reverse-DNS, explicit, no wildcard). Permanent for the app.
+- **SKU**: internal and permanent.
+- **Primary language**, for example `en-US`.
+- **Team**: if `get_apple_app_setup` shows several providers or teams, the user picks one; pass its exact ID as `providerId`.
+- **Company name**: only for the first app in the account (`companyName`). It becomes the developer name on the App Store and cannot be changed.
 
 ## Steps
 
@@ -43,14 +58,17 @@ Without Data MCP: ask for an ASO.dev export of the competitors' keywords (Spy or
 
 ### 3. App setup (Companion MCP)
 
-1. `get_apple_app_setup` with the bundle identifier and preset: read what exists and what is missing. Or start the built-in prompt `new-apple-app`.
-2. **Approve** creating account assets.
-3. `create_apple_bundle_id` with `confirmApply: true`, then `create_apple_app` with name, SKU, primary locale, preset and the exact provider or team ID from setup. `create_apple_app` uses the Apple ID session in ASO.dev; an API key alone cannot create an app record.
-4. Signing, profiles and builds stay with the user's toolchain; report them separately.
+1. Make sure the user has signed in to Developer Portal in ASO.dev.
+2. `get_apple_app_setup` with the bundle identifier and preset: read what exists, what is missing, and which providers or teams the Apple ID session has. Or start the built-in prompt `new-apple-app`.
+3. Show the user one summary: name, bundle ID, SKU, primary language, team, company name if needed, preset. **Approve** creating the bundle ID and the app record.
+4. `create_apple_bundle_id` with `projectId`, `bundleIdentifier`, `name`, `platform` and `confirmApply: true`. It reuses an existing compatible identifier.
+5. `create_apple_app` with `projectId`, `bundleIdentifier`, `name`, `sku`, `primaryLocale`, `providerId`, `preset` and `confirmApply: true` (plus `companyName` for the first app). It returns the new app ID and its first version (1.0 by default).
+6. Errors: if the team is not available in the Apple ID session, ask the user to sign in again or select the team, then reread setup. If Apple rejects the request (for example, the name is taken), read the apps for this bundle ID before retrying, because Apple may have accepted it; then ask the user for another name.
+7. Signing, profiles and builds stay with the user's toolchain; report them separately.
 
 ### 4. First metadata draft (Companion MCP)
 
-1. Ask the user to open the new app's metadata editor in ASO.dev.
+1. `create_apple_app` does not select the new app in ASO.dev, and no MCP tool sets the category. Ask the user to refresh the app list, open the new app's metadata editor and choose the primary category in the **Category** field.
 2. `get_editor_data` to confirm the right app and see empty fields.
 3. Draft for the primary locale: title (30), subtitle (30), keywords (100, comma-separated, no spaces after commas, no words repeated from title or subtitle, no plurals of the same word), promotional text (170), description. Keep the brand in the title. Use the shortlisted terms by priority: strongest relevance and popularity in title and subtitle, the rest in keywords.
 4. `validate_ai_companion_data` with target `appMetadata`; fix blocking issues.
