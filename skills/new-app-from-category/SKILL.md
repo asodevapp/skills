@@ -1,8 +1,8 @@
 ---
 name: new-app-from-category
-description: "Wizard for launching a new App Store app from category research: find the top apps of a category and country, collect their growing and ranked keywords, check popularity, create the bundle ID and App Store Connect app record, and fill the first metadata draft on a given theme. Use for requests like 'create a new app in category X, get the top competitors and their growing keywords, and fill the metadata about Y'."
+description: "Wizard for launching a new App Store app from category research: read the category chart, pick the apps that compete for the theme, collect their growing and ranked keywords, check popularity, create the bundle ID and App Store Connect app record, and fill the first metadata draft on a given theme. Use for requests like 'create a new app in category X, get the top competitors and their growing keywords, and fill the metadata about Y'."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # New App from Category Leaders
@@ -19,25 +19,27 @@ Ask for anything missing before spending credits:
 - Category (name or App Store category ID) and country, default `US`.
 - Platform kit: `ios_app_store` (default), `macos_app_store` or `macos_dmg`.
 - Bundle identifier, SKU and primary locale for the app record.
-- Number of leaders to study (default 5 of the top 10 free) and credit budget (default 200).
+- How deep to read the chart (default top 100 free) and the credit budget (default 200).
 
 ## Steps
 
-### 1. Category leaders (Data MCP)
+### 1. Competitors from the category chart (Data MCP)
 
-1. `getSupportedAppCategories` → category ID (1 credit). Skip if the user gave an ID.
-2. `queryAppChartWithMeta` with `type: free`, `limit: 10` (3 credits). Add `paid` or `grossing` only if the user asks.
-3. Summarize each leader: title, subtitle, rating, rating count, price, in-app purchases, and the promise in the first lines of the description.
+1. `getSupportedAppCategories` -> category ID (1 credit). Skip if the user gave an ID.
+2. `queryAppChartWithMeta` with `type: free`, `limit: 100` (3 credits per 20 rows, so 15). Add `paid` or `grossing` only if the user asks. The top 10 of a broad category often has no app about the user's theme.
+3. Pick the competitors: the apps whose title, subtitle or description match the theme. List them with chart position and the reason for each choice. These apps are the competitor set for every following step; do not switch to other apps later.
+4. If fewer than three apps match, find competitors through search results instead: `getCollectedKeywordSearchResults` for 2-3 seed keywords of the theme returns the top 10 organic apps for each (9 credits per keyword). Use the apps that appear for several seeds.
+5. Summarize each competitor: title, subtitle, rating, rating count, price, in-app purchases, and the promise in the first lines of the description.
 
-### 2. Leaders' keywords (Data MCP)
+### 2. Competitors' keywords (Data MCP)
 
-1. Estimate first: `getAppKeywordRankingsMovers` with `dry_run: true` for one leader, multiply by the number of leaders, and show the total.
+1. Estimate first: `getAppKeywordRankingsMovers` with `dry_run: true` for one competitor, multiply by the number of competitors, add 6 credits per keyword for the popularity check, and show the total.
 2. **Approve** the research budget.
-3. For each chosen leader: `getAppKeywordRankingsMovers` with `direction: growing`, `period_days: 30`, `limit: 50` (up to 20 credits each). Optionally `getAppKeywordRankingsCurrent` without keywords and `limit: 0` for the full ranked set (6 per 250 keywords).
-4. Merge terms, count how many leaders rank for each, and drop brands, trademarks and irrelevant terms.
+3. For each competitor from step 1: `getAppKeywordRankingsMovers` with `direction: growing`, `period_days: 30`, `limit: 25`, `max_rank: 50` (up to 10 credits each). It compares only keywords where the app had a rank on both the first and the last day, so newly gained keywords are not listed. For a competitor's full set of current keywords, call `getAppKeywordRankingsCurrent` without `keywords` and with `limit: 0` (6 credits per 250 keywords).
+4. Merge terms, count how many competitors rank for each, and drop brands, trademarks and irrelevant terms.
 5. Shortlist 10-15 terms that fit the theme. Check popularity with `getKeywordPopularityMetricsLatest` (6 each). For 2-3 key terms, `getCollectedKeywordSearchResults` shows who holds the top 10 (9 each).
 
-Without Data MCP: ask for an ASO.dev export of the leaders' keywords (Spy or Keywords) and continue from the file.
+Without Data MCP: ask for an ASO.dev export of the competitors' keywords (Spy or Keywords) and continue from the file.
 
 ### 3. App setup (Companion MCP)
 
@@ -52,7 +54,7 @@ Without Data MCP: ask for an ASO.dev export of the leaders' keywords (Spy or Key
 2. `get_editor_data` to confirm the right app and see empty fields.
 3. Draft for the primary locale: title (30), subtitle (30), keywords (100, comma-separated, no spaces after commas, no words repeated from title or subtitle, no plurals of the same word), promotional text (170), description. Keep the brand in the title. Use the shortlisted terms by priority: strongest relevance and popularity in title and subtitle, the rest in keywords.
 4. `validate_ai_companion_data` with target `appMetadata`; fix blocking issues.
-5. Show the draft with character counts and which leader insight each choice comes from.
+5. Show the draft with character counts and which competitor insight each choice comes from.
 6. **Approve**, then `bulk_fill` with `confirmApply: true`. If it returns `screen_required`, ask the user to open the editor.
 7. The user reviews and saves in ASO.dev. Nothing is submitted for review.
 
@@ -66,14 +68,14 @@ Offer to add the chosen keywords to tracking with `updateKeywordList` (1 credit)
 # New app: <name>
 
 Category / country:
-Leaders studied:
+Competitors studied:
 Credits used: <n> (balance after: <n>)
 
-## Leaders
-| Rank | App | Subtitle | Rating | What they promise |
+## Competitors
+| Chart position | App | Subtitle | Rating | Why it was chosen |
 
 ## Keyword shortlist
-| Keyword | Leaders ranking | Growing in | Popularity | Where it goes |
+| Keyword | Competitors ranking | Growing in | Popularity | Where it goes |
 
 ## Draft metadata (<locale>)
 | Field | Text | Length |

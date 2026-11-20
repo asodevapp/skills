@@ -197,10 +197,10 @@ Suggest price architecture, rollout plan, ASO risks, communication notes, and wh
 ### New app from category leaders
 
 ```text
-Create an iPhone app called Habitly in Health & Fitness. Take the top 10 free apps in the US,
-find the keywords where the top 5 grew over 30 days, check the popularity of the best 12
-and fill English metadata about habit tracking. Show the credit estimate first and ask me
-before creating anything.
+Create an iPhone app called Habitly in Health & Fitness. Read the top 100 free apps in the US
+and pick the habit trackers. Find the keywords where those apps rose into the top 50 over
+30 days, check the popularity of the best 12 and fill English metadata about habit tracking.
+Show the credit estimate first and ask me before creating anything.
 ```
 
 ### Check my app
