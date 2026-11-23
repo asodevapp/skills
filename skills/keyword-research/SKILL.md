@@ -21,7 +21,7 @@ When available, use ASO.dev keyword surfaces:
 
 ## ASO.dev Data MCP
 
-When the `aso-dev-data` server is connected (see `asodev-data-mcp`), pull the numbers instead of asking for exports. Estimate credits with `dry_run: true` before loops.
+When the `aso-dev-api` server is connected (see `asodev-data-mcp`), pull the numbers instead of asking for exports. Estimate credits with `dry_run: true` before loops.
 
 | Need | Tool | Credits |
 |---|---|---:|

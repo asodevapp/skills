@@ -1,22 +1,22 @@
 # ASO.dev Data MCP
 
-Remote MCP server over the ASO.dev Developer API. Public docs: https://aso.dev/tools/developer-api-mcp/
+Remote MCP server over the ASO.dev Developer API. Public docs: https://aso.dev/tools/mcp/
 
-**Status (2026-11-20): in development.** The planned address does not respond yet. Before calling, check that the client lists `aso-dev-data` tools. If it does not, say so and fall back to an export from ASO.dev or, for approved closed-alpha users, the REST API (`tools/asodev-public-api.md`). Never invent results.
+**Status (2026-11-23): live** at `https://developer.aso.dev/mcp` during the Developer API closed alpha, with a Developer API key. OAuth sign-in is built but not enabled yet. Before calling, check that the client lists `aso-dev-api` tools. If it does not, say so and fall back to an export from ASO.dev or the REST API (`tools/asodev-public-api.md`). Never invent results.
 
 ## Server
 
 | Item | Value |
 |---|---|
-| Address | `https://mcp.aso.dev/mcp` |
+| Address | `https://developer.aso.dev/mcp` |
+| Server name | `aso-dev-api`; use it as the client config key (Companion MCP uses `aso-dev`) |
 | Transport | Streamable HTTP |
-| Auth | OAuth 2.1 sign-in with the user's ASO.dev account (clients that support it), or a Developer API key in `X-API-Key` or `Authorization: Bearer`, read from `ASO_DEV_API_KEY` |
-| Client config key | `aso-dev-data` (Companion MCP uses `aso-dev`) |
+| Auth | Developer API key in `X-API-Key`, read from `ASO_DEV_API_KEY`. `Authorization: Bearer` is reserved for OAuth tokens; OAuth sign-in is not enabled yet |
 | Tools | 29, one per Developer API operation; tool name = `operationId` |
 | Arguments | REST request fields plus `dry_run` |
 | Results | the REST JSON, including `meta.request_id` and `meta.usage` |
 | Cost | the matching operation's credits from the same balance; MCP adds no charge |
-| Limits | per key or signed-in client: 120 requests per UTC minute, 50,000 per UTC day, dry runs 1 per 3 s, no-data guard, monthly cap |
+| Limits | per key: 120 requests per UTC minute, 50,000 per UTC day, dry runs 1 per 3 s, no-data guard, monthly cap |
 
 Write tools: `updateKeywordList`, `replaceKeywordList`, `deleteKeywordListEntry` (tracking lists only). The other 26 tools are read-only. No tool changes store listings, prices or reviews.
 
@@ -58,35 +58,26 @@ Research with Data MCP, apply with Companion MCP (`tools/aso-dev-local-mcp.md`):
 
 ## Client configuration
 
-Prefer sign-in: the client gets its own token, and no key lands in config files.
-
-| Client | Sign-in |
-|---|---|
-| Claude (web, desktop) | Customize -> Connectors -> Add -> Add custom connector, URL `https://mcp.aso.dev/mcp`, sign in; enable per chat with + -> Connectors. Team/Enterprise: owner adds it in Organization settings -> Connectors first |
-| ChatGPT | developer mode, custom MCP server with the URL, OAuth |
-| Claude Code | `claude mcp add --transport http --scope user aso-dev-data https://mcp.aso.dev/mcp`, then `/mcp` -> sign in |
-| Codex | `codex mcp add aso-dev-data --url https://mcp.aso.dev/mcp`, then `codex mcp login aso-dev-data` |
-| Cursor | `~/.cursor/mcp.json` with only the `url`; Cursor asks to sign in |
-| Gemini CLI | `httpUrl` in `~/.gemini/settings.json`, then `/mcp auth aso-dev-data` |
-
-With an API key (scripts, CI, own agents, clients without sign-in):
+Use a separate Developer API key for each client or job, with a monthly cap, kept in `ASO_DEV_API_KEY`. Never paste the key into a chat. The server reads the key only from `X-API-Key`.
 
 ```bash
-claude mcp add --transport http --scope user aso-dev-data https://mcp.aso.dev/mcp \
+claude mcp add --transport http --scope user aso-dev-api https://developer.aso.dev/mcp \
   --header "X-API-Key: ${ASO_DEV_API_KEY}"
 ```
 
 ```toml
 # ~/.codex/config.toml
-[mcp_servers.aso-dev-data]
-url = "https://mcp.aso.dev/mcp"
-bearer_token_env_var = "ASO_DEV_API_KEY"
+[mcp_servers.aso-dev-api]
+url = "https://developer.aso.dev/mcp"
+env_http_headers = { "X-API-Key" = "ASO_DEV_API_KEY" }
 ```
 
 ```json
-{ "mcpServers": { "aso-dev-data": { "url": "https://mcp.aso.dev/mcp", "headers": { "X-API-Key": "${env:ASO_DEV_API_KEY}" } } } }
+{ "mcpServers": { "aso-dev-api": { "url": "https://developer.aso.dev/mcp", "headers": { "X-API-Key": "${env:ASO_DEV_API_KEY}" } } } }
 ```
 
-A Claude custom connector can also send the key under Request headers, but then everyone using the connector shares it; prefer sign-in for teams.
+A Claude custom connector (Customize -> Connectors -> Add -> Add custom connector, URL `https://developer.aso.dev/mcp`) can send the key under Request headers; everyone using that connector shares the key and its credits.
 
-From code, the Claude API MCP connector (`mcp_servers` with `authorization_token`, beta `mcp-client-2025-11-20`, plus a `mcp_toolset` entry in `tools`) and the OpenAI Responses API (`tools: [{type: "mcp", server_url, authorization}]`) pass the token as a bearer token. Use a dedicated key with a monthly cap and limit the allowed tools.
+ChatGPT connectors, the Claude API MCP connector and the OpenAI Responses API send only OAuth or bearer tokens, so they cannot connect until sign-in is enabled. From code, call the REST API with the same key instead (`tools/asodev-public-api.md`).
+
+Sign-in (built, not enabled yet): the client opens a browser page with a code, the user confirms it in the installed ASO.dev app and can refuse spending purchased credits or editing keyword lists. The app's Developer portal sets a monthly limit per connection and revokes it.

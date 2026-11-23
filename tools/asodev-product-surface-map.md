@@ -62,7 +62,7 @@ Public ASO.dev docs checked on 2026-05-02 for skill coverage; MCP and API rows u
 - `https://developer.aso.dev/docs/`
 - `https://developer.aso.dev/openapi/developer-v1.json`
 - `https://aso.dev/metadata/mcp-server/`
-- `https://aso.dev/tools/developer-api-mcp/`
+- `https://aso.dev/tools/mcp/`
 - `https://aso.dev/tools/mcp-workflows/`
 
 ## Not Yet Modeled as Separate Skills

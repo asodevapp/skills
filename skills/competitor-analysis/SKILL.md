@@ -21,7 +21,7 @@ Use these when the user provides data, exports, screenshots, or future API acces
 
 ## ASO.dev Data MCP
 
-With the `aso-dev-data` server connected (see `asodev-data-mcp`):
+With the `aso-dev-api` server connected (see `asodev-data-mcp`):
 
 | Need | Tool | Credits |
 |---|---|---:|

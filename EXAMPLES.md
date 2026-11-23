@@ -11,7 +11,7 @@ What ASO.dev skills are available? Group them by workflow.
 ```
 
 ```text
-Check whether ASO.dev Companion MCP (aso-dev) and ASO.dev Data MCP (aso-dev-data) are connected.
+Check whether ASO.dev Companion MCP (aso-dev) and ASO.dev Data MCP (aso-dev-api) are connected.
 Tell me which current page data can be read, but do not fill anything.
 ```
 

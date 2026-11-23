@@ -2,7 +2,7 @@
 
 ASO.dev has one public API: the **Developer API**. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
 
-The same 29 operations are planned as tools of **ASO.dev Data MCP** (see `tools/aso-dev-data-mcp.md`). This file covers the REST surface.
+The same 29 operations are tools of **ASO.dev Data MCP** (see `tools/aso-dev-data-mcp.md`). This file covers the REST surface.
 
 ## Canonical sources
 
