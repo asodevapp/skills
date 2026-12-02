@@ -1,6 +1,6 @@
 ---
 name: figma-json-localization
-description: "Use when the user wants to localize a Figma or ASO.dev screenshot JSON file into all App Store Connect localizations, translate screenshot/UI text keys, use description/context fields, respect length limits, preserve JSON structure, and keep all system/template tags such as asodev{...}, {placeholder}, {{token}}, or <tag> unchanged."
+description: "Use when the user wants to localize a Figma or ASO.dev screenshot JSON file into all App Store Connect localizations, translate screenshot/UI text keys, use description/context fields, respect length limits, preserve JSON structure, and keep all system/template tags such as asodev{...}, {placeholder}, {{name}}, or <tag> unchanged."
 metadata:
   version: 1.0.0
 ---
@@ -64,8 +64,8 @@ Always preserve these byte-for-byte:
 asodev{anything inside}
 name{anything inside}
 {placeholder}
-{{token}}
-${token}
+{{name}}
+${name}
 <tag>
 </tag>
 <tag attr="value">

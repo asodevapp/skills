@@ -17,7 +17,6 @@ The repository is already structured as a Claude Code plugin:
 ```text
 .claude-plugin/plugin.json
 .claude-plugin/marketplace.json
-.claude-plugin/icon.png
 .mcp.json
 skills/<skill-name>/SKILL.md
 README.md
