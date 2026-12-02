@@ -1,15 +1,24 @@
 # Official Marketplace Submission
 
-Use this file as the copy/paste source for the official Anthropic marketplace submission forms:
+Use this file as the copy/paste source for the Anthropic plugin directory submission.
 
-- Claude.ai: https://claude.ai/settings/plugins/submit
-- Console: https://platform.claude.com/plugins/submit
+Submit from the developer portal at https://claude.ai/directory/manage (a paid claude.ai plan; on Team and Enterprise, an Owner):
+
+1. **Submit new** → **Plugin bundle**.
+2. Source: repository `asodevapp/skills`, plugin path empty (the plugin is at the repository root), branch `main`. Select **Validate**.
+3. Listing details are read from `.claude-plugin/plugin.json` and `README.md`.
+4. Data handling: the plugin's skills store nothing. Its MCP server sends requests to ASO.dev Data MCP (`https://mcp.aso.dev/mcp`) after the user signs in with an ASO.dev account; see https://aso.dev/privacy/.
+5. Compliance and **Review and submit**: keep **GitHub push webhook** so new versions on `main` reach the directory.
+
+Raise `version` in `.claude-plugin/plugin.json` and both marketplace files with every release. Never change the plugin `name`.
 
 The repository is already structured as a Claude Code plugin:
 
 ```text
 .claude-plugin/plugin.json
 .claude-plugin/marketplace.json
+.claude-plugin/icon.png
+.mcp.json
 skills/<skill-name>/SKILL.md
 README.md
 LICENSE
