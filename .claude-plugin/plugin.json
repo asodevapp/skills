@@ -1,8 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "asodev-skills",
-  "version": "1.0.0",
-  "description": "ASO.dev skills for App Store Optimization, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.",
+  "displayName": "ASO.dev",
+  "version": "1.1.0",
+  "description": "ASO.dev skills and ASO.dev Data MCP for App Store Optimization: keyword ranks, search results, popularity, charts and reviews, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.",
   "author": {
     "name": "ASO.dev",
     "url": "https://aso.dev"
@@ -20,5 +21,6 @@
     "keywords",
     "reviews",
     "monetization"
-  ]
+  ],
+  "privacyPolicyUrl": "https://aso.dev/privacy/"
 }

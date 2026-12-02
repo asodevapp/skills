@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aso-dev-api": {
+      "type": "http",
+      "url": "https://mcp.aso.dev/mcp"
+    }
+  }
+}

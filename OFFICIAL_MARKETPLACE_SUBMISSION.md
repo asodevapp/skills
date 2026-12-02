@@ -26,13 +26,13 @@ asodev-skills
 Version:
 
 ```text
-1.0.0
+1.1.0
 ```
 
 Description:
 
 ```text
-ASO.dev skills for App Store Optimization, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.
+ASO.dev skills and ASO.dev Data MCP for App Store Optimization: keyword ranks, search results, popularity, charts and reviews, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.
 ```
 
 Repository:
@@ -51,6 +51,12 @@ License:
 
 ```text
 MIT
+```
+
+Privacy policy:
+
+```text
+https://aso.dev/privacy/
 ```
 
 Author:
@@ -88,7 +94,7 @@ ASO.dev skills for app marketers, growth teams, and AI agents working with App S
 Long description:
 
 ```text
-ASO.dev Skills is a Claude Code plugin with 27 Agent Skills for App Store Optimization and app growth workflows. It covers ASO audits, App Store and Google Play metadata, keyword research, competitor analysis, Apple Ads intelligence, app analytics, localization, Figma JSON screenshot localization, screenshot briefs, reviews and ratings, App Store In-App Events, featuring nominations, CPP/PPO workflows, in-app purchases, subscriptions, pricing and availability, monetization strategy, seasonal planning, validation, ASO.dev local AI Companion MCP workflows, and ASO.dev public API workflows.
+ASO.dev Skills is a Claude Code plugin with 28 Agent Skills and the ASO.dev Data MCP server (sign in with an ASO.dev account; calls spend Developer API credits) for App Store Optimization and app growth workflows. It covers ASO audits, App Store and Google Play metadata, keyword research, competitor analysis, Apple Ads intelligence, app analytics, localization, Figma JSON screenshot localization, screenshot briefs, reviews and ratings, App Store In-App Events, featuring nominations, CPP/PPO workflows, in-app purchases, subscriptions, pricing and availability, monetization strategy, seasonal planning, validation, ASO.dev local AI Companion MCP workflows, and ASO.dev public API workflows.
 ```
 
 Install/test command:

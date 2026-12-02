@@ -12,9 +12,13 @@ Skill names match folder names and use lowercase letters, digits, and hyphens.
 
 The root `marketplace.json` describes the full ASO.dev skill pack for tools that consume plugin/marketplace manifests. `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` make the same pack installable as a Claude Code plugin marketplace. Claude Code discovers skill folders automatically from the default `skills/` directory.
 
+## Data MCP
+
+ASO.dev Data MCP (`aso-dev-api`) runs on ASO.dev servers at `https://mcp.aso.dev/mcp`. It returns App Store keyword ranks, search results, popularity, charts and stored reviews from the ASO.dev Developer API, and its calls spend API credits. Clients sign in with an ASO.dev account through OAuth; the Claude Code plugin in this repository connects it automatically (see [Claude Code](#claude-code)). Setup for other clients: https://aso.dev/tools/mcp/
+
 ## Local Companion
 
-The current live integration is the ASO.dev local AI Companion MCP:
+The local integration is the ASO.dev AI Companion MCP (`aso-dev`, Console MCP) inside the ASO.dev desktop app:
 
 - `http://localhost:42111`
 - `http://127.0.0.1:42111`
@@ -46,13 +50,15 @@ Restart Codex after copying if the session is already running.
 
 ### Claude Code
 
-Recommended GitHub marketplace install after this repository is published:
+Install from the GitHub marketplace:
 
 ```text
 claude
 > /plugin marketplace add asodevapp/skills
 > /plugin install asodev-skills@asodev-skills
 ```
+
+The plugin also connects ASO.dev Data MCP (`aso-dev-api`, `https://mcp.aso.dev/mcp`): App Store keyword ranks, search results, popularity, charts and stored reviews from the ASO.dev Developer API. Run `/mcp`, select `plugin:asodev-skills:aso-dev-api` and choose **Authenticate** to sign in with your ASO.dev account, then ask “Show my ASO.dev API credit balance.” (a free call). Data MCP calls spend API credits; the plugin does not buy credits. Privacy: https://aso.dev/privacy/
 
 For local development, from this repository:
 
@@ -165,6 +171,7 @@ All skills look valid.
 
 ### Tools and Integrations
 
+- `connect-asodev-data` - connect or reconnect ASO.dev Data MCP (`aso-dev-api`) and check the API credit balance
 - `app-store-connect-mcp` - local MCP and localhost Companion workflow; detailed contract is in `tools/aso-dev-local-mcp.md`
 - `asodev-public-api` - Developer API and Partners API integration workflow; live OpenAPI sources and current sparse-contract notes are in `tools/asodev-public-api.md`
 
