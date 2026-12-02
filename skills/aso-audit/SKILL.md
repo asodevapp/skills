@@ -1,8 +1,8 @@
 ---
 name: aso-audit
-description: "Use when the user wants a full ASO audit or health check for an app: metadata, keyword coverage, cross-localization, screenshots, reviews, ratings, update history, In-App Events, IAP/subscriptions, CPP/PPO, competitors, rankings, or ASO.dev ASO Check interpretation."
+description: "Audit App Store and Google Play listings, discoverability and conversion using store-specific metadata, keyword evidence, reviews, creative and acquisition baselines."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # ASO Audit
@@ -11,25 +11,28 @@ Run a practical ASO health check across discoverability, conversion, localizatio
 
 ## ASO.dev surfaces
 
-Use these ASO.dev concepts when data is available from the user, MCP, exports, screenshots, or future API:
+Resolve each store, app identity, country, language, date range and traffic source. For an app on both stores, keep two baselines. Record the version and whether each snapshot is public, owned, an editor draft or an export.
 
-- App Info: title/subtitle length, screenshots/video counters, in-app events, IAP/subscriptions, ratings/reviews, category rank, keyword ranking overview, competitors.
-- ASO Check: metadata and cross-localization quality across App Store locales.
-- Global App Overview and App Clash: compare localization, screenshots, ratings, and keyword distribution across apps/locales.
-- Changelog/Timeline: connect metadata, screenshot, icon, release, and keyword changes to performance changes.
-- Measurements: correlate downloads, page views, revenue, retention, ratings, and releases.
+| Evidence | App Store | Google Play |
+|---|---|---|
+| Owned metadata and creative | Console MCP `get_editor_data` and `get_apple_media_data` | Use `get_google_editor_data` for main listing text and check the listing ID returned by `get_google_media_data` for media. Use the named Play Console listing or its export for custom text. |
+| Search and competitors | Data MCP `queryAppSummary` for public metadata, `getAppKeywordRankingsMovers` for changes and `getLatestKeywordSearchResults` for a stored country/keyword snapshot. Estimate the credits for the research requested. | Play Console acquisition/search-term exports where available, localized competitor listings and dated Play search observations. Record the country, language and observation method. Apple ranks and popularity cannot measure Play demand. |
+| Reputation | Console MCP `get_reviews_data` for the selected app; Data MCP `queryAppReviews` for stored public reviews | Console MCP `get_google_reviews_data` or a Play Console reviews export |
+| Conversion | App Store Connect acquisition report, product page and comparable traffic source. App Store Search includes search results ads. | Play listing user impressions, clicks and CTR, or visitors and acquisitions if the export uses the older definitions. Compare like metrics for the same listing, country and traffic source. |
+
+If the user has ASO.dev ASO Check, App Clash, changelog/timeline, or Measurements exports, cite the specific observations they add. The connected tools list determines which data can be read directly. When only public evidence exists, deliver the public audit and identify the private report needed for each unresolved question.
 
 ## Workflow
 
-1. Use `app-context` and `current-metadata-fetch` when this is the user's own app.
+1. Confirm the selected app and market. The Console MCP built-in `aso-audit` prompt can start an audit when advertised. Use the evidence above even if optional companion skills are unavailable.
 2. Use `keyword-research`, `keyword-coverage`, `competitor-analysis`, `reviews-ratings`, `screenshot-brief`, `app-analytics`, and `metadata-editor` as needed.
 3. Separate current facts, missing data, assumptions, and recommendations.
-4. Score areas directionally; do not imply Apple/Google will rank or feature the app because of a score.
+4. Rate each area from the observed evidence. Mark missing inputs and explain how they affect the conclusion.
 5. Prioritize fixes by impact, confidence, effort, and ability to validate in ASO.dev.
 
 ## Directional scoring
 
-When enough data exists, use a simple 100-point health score as an organizing device, not as a promise:
+Give each store its own qualitative scorecard. If the user wants a numeric health score, agree or state the scoring rubric and thresholds. The following example assigns equal weights:
 
 | Component | Weight | Evidence |
 |---|---:|---|
@@ -38,16 +41,16 @@ When enough data exists, use a simple 100-point health score as an organizing de
 | Keyword performance | 25 | Top 10/50/100 coverage, trend, feasibility, competitor gaps |
 | Conversion metrics | 25 | Impressions, product page views, downloads, conversion, creative/page changes |
 
-If a component lacks data, mark it `unknown` and do not redistribute the score weight.
+If a component lacks data, mark it `unknown`. Report observed points out of the assessed weight (e.g. 32/50 with two components unknown). A total out of 100 requires all four components.
 
 ## Audit areas
 
 | Area | What to inspect |
 |---|---|
 | Metadata | Title/name, subtitle/short description, keywords, descriptions, promo text, What's New |
-| Keyword visibility | Current ranks, SAP/popularity, difficulty, competitors, coverage by field and locale |
-| Cross-localization | Unique title/subtitle coverage, keyword distribution, local relevance |
-| Creative conversion | Icon, first 3 screenshots, app previews, feature graphic, CPP/PPO variants |
+| Keyword visibility | Apple ranks and SAP by storefront; Play query evidence by country and source, with unsupported metrics left unknown |
+| Localization | Apple name/subtitle/keywords and country-to-locale coverage; Play localized title, short/full descriptions and graphic assets, with custom listing targeting when applicable |
+| Creative conversion | Icon, first 3 screenshots, app previews, Play feature graphic and store listing experiments, Apple CPP/PPO variants |
 | Reputation | Rating level/trend, unanswered reviews, low-star themes, response quality |
 | Release/history | Update cadence, changelog, release notes, metadata changes around metric shifts |
 | Monetization surfaces | IAP, subscriptions, pricing, event/IAP discoverability, paywall clarity |
@@ -58,7 +61,9 @@ If a component lacks data, mark it `unknown` and do not redistribute the score w
 ```md
 # ASO Audit
 
-App:
+Store and app ID:
+Version or draft:
+Observation dates:
 Country:
 Locale:
 Data sources:
@@ -72,7 +77,7 @@ Data sources:
 | Area | Score | Evidence | Priority |
 |---|---:|---|---|
 
-## ASO health score
+## ASO health score (when numeric scoring is requested)
 | Component | Weight | Score | Evidence | Data gaps |
 |---|---:|---:|---|---|
 
@@ -92,7 +97,7 @@ Data sources:
 ## Hand-offs
 - Metadata:
 - Keywords:
-- Screenshots/CPP/PPO:
+- Creative tests (Apple PPO or Play store listing experiments):
 - Reviews:
 - Analytics:
 ```

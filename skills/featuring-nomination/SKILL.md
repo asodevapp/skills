@@ -2,7 +2,7 @@
 name: featuring-nomination
 description: "Use when the user wants App Store featuring, Apple editorial consideration, App of the Day/Today tab ideas, launch/update nomination strategy, or ASO.dev featuring nomination drafts. Reads and fills nomination drafts through the local MCP when available."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # App Store Featuring Nomination
@@ -11,13 +11,13 @@ Prepare an App Store featuring strategy and ASO.dev nomination draft.
 
 ## MCP workflow
 
-1. Use `app-store-connect-mcp`.
-2. Read current draft with `get_nomination_data`.
-3. Read project context when available; it should contain positioning, markets, launch plans, ratings, Apple technology usage, and assets.
+1. Identify the app, the pitch's factual basis and whether the user wants a brief, a change to an existing form, or a new nomination record.
+2. For an existing draft use ASO.dev Console MCP `get_nomination_data` in the open nominations screen. Match `selectedNominationId`, app and state. Submitted nominations lock `type` and `relatedApps`. Archived nominations cannot be edited. When disconnected, use the supplied brief and list missing proof.
+3. Verify market availability, release milestones, Apple technologies, metrics and asset links against the app or the user's materials.
 4. Assess readiness before writing the pitch.
 5. Draft only nomination fields the user needs.
-6. Validate with `validate_ai_companion_data` target `nomination`.
-7. If asked to apply, fill with `fill_nomination`.
+6. Validate the merged candidate using `validate_ai_companion_data` target `nomination` and the `data.nomination` object. For a fill or create, put fields such as `name`, `type` and `description` directly inside `data`. Include verified related event IDs when applicable. An empty `availableEvents` in the editor snapshot does not establish that the app has no events.
+7. For an authorized edit, `fill_nomination` with `confirmApply: true` stages fields in the open form. To create a new App Store Connect draft, `create_nomination` with `confirmApply: true` creates a remote record and can work with the nominations screen closed. Identify the resulting draft before retrying an uncertain response. Neither operation submits a nomination to Apple editorial.
 
 ## Supported draft fields
 
@@ -53,7 +53,7 @@ Do not block on missing data. Mark unknowns and turn them into action items.
 
 ## Readiness factors
 
-Score directionally, not as a guaranteed Apple decision:
+For each area, record the supporting evidence, gaps and next action.
 
 | Factor | What to inspect |
 |---|---|
@@ -78,9 +78,11 @@ Use these as strategy lenses, not promises:
 
 ## Nomination type mapping
 
-- `APP_LAUNCH`: new app, major market launch, pre-order or first big release.
+- `APP_LAUNCH`: launch or pre-order of a new app or game. An existing app expanding to another market needs an eligible new-content or enhancement story.
 - `APP_ENHANCEMENTS`: meaningful feature update, redesign, new platform support, accessibility/privacy improvement.
 - `NEW_CONTENT`: content drop, new season, event, campaign, collection, challenge, or live moment.
+
+Apple recommends sending the nomination at least three weeks ahead. Give the actual target date and flag a shorter lead time as a scheduling risk. [Apple featuring nomination guide](https://developer.apple.com/help/app-store-connect/manage-featuring-nominations/nominate-your-app-for-featuring/)
 
 ## Pitch checklist
 
@@ -105,18 +107,9 @@ Locales:
 Territories:
 Device families:
 
-## Readiness score
-Overall: X/100
-
-| Area | Score | Notes |
-|---|---:|---|
-| Product quality | X/10 | |
-| Design/assets | X/10 | |
-| Apple technology | X/10 | |
-| Story/timing | X/10 | |
-| Ratings/reviews | X/10 | |
-| Accessibility/privacy | X/10 | |
-| Localization | X/10 | |
+## Readiness
+| Area | Evidence or gap | Next action |
+|---|---|---|
 
 ## Current state
 | Field | Current | Issue |
@@ -154,6 +147,5 @@ Overall: X/100
 
 - Do not oversell or invent awards, Apple relationships, metrics, assets, or launch dates.
 - Connect the pitch to a real release, season, event, market, or product milestone.
-- Do not treat readiness score as a prediction or guarantee.
 - Do not fill nomination fields that would change dates, related apps/events, territories, device families, or URLs unless those values came from current data or the user.
 - If the user asks for external Apple submission instructions, distinguish them from ASO.dev MCP draft filling.

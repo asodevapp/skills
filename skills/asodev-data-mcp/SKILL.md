@@ -1,0 +1,39 @@
+---
+name: asodev-data-mcp
+description: "Use ASO.dev Data MCP for App Store keyword movements, organic search, popularity, charts, public app details and reviews, project tracking lists, or a credit-bounded ASO report. Also use to connect a client to the remote server."
+metadata:
+  version: 1.2.1
+---
+
+# ASO.dev Data MCP
+
+Connect to `https://mcp.aso.dev/mcp` over Streamable HTTP. The service name is `aso-dev-api`. Access requires a paid Pro or Marketing seat with Developer API access. Supported clients can sign in using OAuth, confirmed in the ASO.dev app. Key-based clients send a Developer API key in `X-API-Key`, sourced from a secret store or environment. Keep keys and sign-in codes out of chat. Select the offered tools in the current session and inspect their input schemas. Tool names match Developer API operation IDs. [Connection instructions](https://aso.dev/tools/mcp/)
+
+## Select data for the question
+
+| Question | Calls and interpretation |
+|---|---|
+| Which US terms fell last week? | Use `getAppKeywordRankingsMovers` with the App Store `app_id`, `country: "US"`, `platform: "ios"`, `period_days: 7`, `direction: "falling"` and a bounded `limit`. The default delta compares yesterday UTC with the day seven days earlier. Terms missing a boundary drop out. For specific lost terms inspect history. |
+| Which terms should we target? | Use `getAppKeywordRankingsCurrent` without keywords for a page of the app’s stored ranked keywords, or pass `keywords` for a shortlist. Current covers yesterday and today UTC. Use the history operation to specify comparison dates. Check `getKeywordPopularityMetricsLatest` with `term` and `country` for shortlisted terms. SAP measures relative Apple search popularity. Difficulty, downloads and exact search volumes need separate evidence. |
+| Which apps appear for a query? | Use `getLatestKeywordSearchResults` for the latest stored result from today or yesterday UTC, or `getLiveKeywordSearchResults` for a direct Apple lookup. Both take `keyword`: omit `app_id` for the organic result page, supply it for the selected app’s rank. Neither returns a per-result observation timestamp. For stored top-ten apps across terms use `getCollectedKeywordSearchResults` with `keywords` and retain each term’s `last_updated` when present. Its optional `app_id` scopes access. |
+| What changed around a release? | Use `getAppKeywordRankingsHistory` with `app_ids`, `keywords`, `country`, `platform: "ios"` and inclusive `date_from` / `date_to` (up to five apps, 100 terms and 60 days per request). Match days before/after and report observed ranks, checked-but-unranked days and missing days separately. Use first-party analytics for conversion or installs. |
+| How did we perform in a category? | `queryAppChart` reads a daily chart. `getAppChartHourlyHistory` can narrow hourly snapshots to `app_ids`. Specify chart type, category, country and platform. `getAppRankingsCurrent` and `getAppRankingsHistory` follow an app across categories. Keep chart position separate from keyword rank. |
+| What do customers say about another app? | Use `queryAppSummary` for stored public details or `getAppDetailsLive` to refresh from Apple. `queryAppReviews` filters by `countries`, `ratings`, `versions`, reply status or dates. Show the matching total, number of reviews analyzed and observation window. Public summaries omit the private keyword field. |
+| What are we tracking? | Resolve the project via `getProjects` and `getProjectApps` if unknown. Read `getKeywordLists` for the intended project, iOS app and country. Its rows are tracking configuration. To add or remove requested terms use `updateKeywordList` with `add_keywords` / `remove_keywords`. Use `replaceKeywordList` only for an explicitly requested complete replacement and `deleteKeywordListEntry` only for the intended tracking ID. Verify the resulting list after a change. |
+
+For charts, use `getSupportedCountries` for storefronts and `getSupportedAppCategories` for category IDs. Choose `queryAppChartWithMeta` when the comparison needs app details, `getAppChartHourly` for the latest hourly snapshot (it may refresh from Apple) or `getAppChartLive` for a fresh lookup. For search popularity questions spanning time, `getKeywordPopularityMetricsAverage` returns a historical average with its own coverage and price. Label that figure separately from latest SAP. For older integrations using `getAppKeywordRankings`, choose its current or history counterpart when writing a new report.
+
+Keyword ranks, popularity, search and tracked terms cover the iPhone App Store. Check `getSupportedKeywordCountries` for a new market. Stored app summaries, charts and category ranks also support `ipad` and `mac`. `getProjectApps` can identify Google Play apps in the account. Play keyword, chart, review and acquisition data cannot be queried through these Apple data tools. For the selected Play app, read listings or reviews through **ASO.dev Console MCP**. Use a dated Google Play Console export for search terms or acquisition performance.
+
+For Apple Ads analysis, use organic ranks and search popularity as context for the same term and storefront. Get advertiser spend, taps, attributed installs and bid settings from the advertiser's Apple Ads data. Competitor ad observations and slot-specific Share of Voice come from ASO.dev Ads Intelligence reports. Neither a paid auction nor its winner can be recovered from an organic results page.
+
+## Work within the requested budget
+
+- `getAccountUsage` is free. For a multi-call report, use `dry_run: true` with the actual arguments to estimate the upper reservation. Respect the remaining budget including discovery, pages and follow-up calls. A dry run returns an estimate. Check the actual call for observations, input errors or a completed list change.
+- As reference points, a stored summary costs 1 credit, latest popularity 6 per term, a live search 15, and average popularity 60. Prefer the source the question needs. Current estimates and caps govern execution. Sum actual `meta.usage.credits_charged` and keep `meta.request_id` for traceability. [Prices and limits](https://aso.dev/tools/mcp/#credits-and-estimates)
+- For current rankings with `keywords` omitted, read `meta.pagination.has_more`. Advance `offset` by the page limit and pass the same `cursor_id` from `meta.pagination` with unchanged dimensions. Pages count keyword-date rows. Count distinct terms across pages and inspect `selection.is_limited` / `selection.total_keywords` for selection coverage. An explicit shortlist has no cursor pagination. Request `all_keywords: true` only when full coverage is needed and budgeted.
+- OAuth grants for list changes and spending additional credits are separate. On a missing grant, return the requested diff or already collected rows. If rate-limited, respect `Retry-After`; if the balance or monthly cap is reached, stop paid calls.
+
+Collected top-ten results page apps **within each term**. Keep the first response’s `meta.request_id` as the `request_id` argument for subsequent offsets. Tracking lists use one-based `page` and `page_size`. Treat `meta.timestamp_utc` as response time.
+
+For a research-to-editor request, identify the selected app, storefront and locale again in Console MCP. Read the actual field, show the proposed change and validate the requested draft there. A Data MCP tool cannot fill a listing, publish a reply or read a competitor’s private metadata. If no connector is available, analyze supplied exports using their dates and coverage, and identify the missing observations.

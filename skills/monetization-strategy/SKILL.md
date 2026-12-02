@@ -2,27 +2,28 @@
 name: monetization-strategy
 description: "Use when the user wants to design or optimize app monetization: pricing, paywalls, subscriptions, in-app purchases, free trials, intro offers, revenue optimization, conversion to paid, paid app strategy, freemium strategy, or ads/IAP/subscription mix."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # Monetization Strategy
 
-Use this for high-level app monetization strategy. Use `subscription-lifecycle` for trial conversion, renewal, churn, billing recovery, and win-back. Use `in-app-subscriptions`, `in-app-purchases`, and `pricing-availability` for App Store entity metadata and save-ready changes.
+Use this for high-level app monetization strategy. Use `subscription-lifecycle` for trial conversion, renewal, churn, billing recovery, and win-back. Use `in-app-subscriptions`, `in-app-purchases`, and `pricing-availability` for Apple and Google Play product copy, regional pricing and offers.
 
 ## Workflow
 
-1. Read `app-context` or `get_project_context` when available.
-2. Identify current model: free, freemium, paid upfront, subscription, IAP, ads, or hybrid.
-3. Capture category, audience, territories, current prices, paywall timing, trial/offer setup, conversion metrics, churn, ARPU/ARPPU, LTV, CAC, refund/complaint signals, and competitor norms if provided.
-4. If live pricing/IAP/subscription MCP surfaces exist, use `app-store-connect-mcp` through the relevant tactical skill. If not, produce a strategy and implementation plan without claiming live fills.
-5. Separate strategy recommendations from App Store configuration changes.
+1. Identify the store, app, audience, countries, acquisition channels and current model. Separate the storefront promise (“what can I do with this app?”) from what the paywall actually unlocks.
+2. Verify the current offering. ASO.dev Console MCP reads Apple IAPs and subscriptions through `get_apple_in_app_purchases_data`, `get_apple_subscriptions_data` and `get_apple_subscription_pricing`. For Google Play use `get_google_subscription_details` and `get_google_pricing_data` to identify the actual product, base plans and regional terms. Use a catalog export or paywall screenshots if those tools are unavailable.
+3. Source financial outcomes from the owner's revenue reports, subscription cohorts or billing analytics. Separate store, currency, period, gross customer price and net proceeds. Data MCP provides public App Store metadata and reviews for positioning; it cannot establish competitor revenue, trial conversion, LTV or Play pricing.
+4. Connect one observed bottleneck to one experiment. For a listing with strong acquisition but weak paid activation, compare what the listing promises, what the app delivers and which eligible users reached the paywall before proposing a price change. Specify the decision metric, comparison group and a refund or retention guardrail.
+5. Return strategy and a store-specific implementation handoff. A pricing recommendation or copy draft carries no authorization to change a store product.
 
 ## Model selection
 
 | Model | Best for | Watch-outs |
 |---|---|---|
 | Freemium + subscription | Productivity, health, education, content, pro tools | Needs recurring value and churn control |
-| Freemium + consumable IAP | Games, credits, boosts, content unlocks | Revenue can be volatile |
+| Freemium + consumable IAP | Games, credits, boosts, repeatable purchases | Revenue can be volatile |
+| Non-consumable IAP | Permanent feature or content unlock | Explain what persists and how access is restored |
 | Paid upfront | Niche/pro tools with clear value | Lower install volume and harder UA |
 | Free + ads | Content, casual games, high-volume apps | UX impact and lower ARPU |
 | Hybrid | Mature apps with multiple user segments | Complexity and paywall confusion |
@@ -30,8 +31,8 @@ Use this for high-level app monetization strategy. Use `subscription-lifecycle` 
 ## Subscription strategy
 
 - Free tier should create habit and show value, not replace paid value.
-- Monthly plan lowers commitment and anchors annual value.
-- Annual plan should be the preferred LTV plan when retention supports it.
+- Check the commitment period as well as the billing interval. An annual commitment billed monthly carries different terms from a cancellable monthly subscription.
+- Compare annual and monthly plans at equal cohort ages, accounting for refunds and retention before choosing which plan to emphasize.
 - Free trial length should match time-to-value.
 - Do not recommend "lifetime" for subscriptions; lifetime belongs to non-consumable IAP or paid unlocks.
 - Do not invent prices or discounts. Use category benchmarks only as directional inputs, not facts.
@@ -54,22 +55,24 @@ Paywall checklist:
 - 3-5 clear paid benefits
 - Pricing options with annual value shown if true
 - Trial/intro offer wording is explicit
-- Restore purchases is present
+- Eligible returning purchasers can recover their entitlements through the platform’s supported flow
 - Close/back affordance is visible
 - Claims are consistent with subscription/IAP metadata
 
 ## Metrics
 
-Use actual metrics when available. If missing, label estimates as assumptions.
+Use one reporting period, store, currency and revenue basis per calculation. Count distinct users in the corresponding eligible cohort. Mark ratios with zero denominators as unavailable. Match acquisition cost and contribution to the same cohort.
 
 | Metric | Formula |
 |---|---|
 | ARPU | Revenue / total users |
 | ARPPU | Revenue / paying users |
 | Conversion | Paying users / eligible users |
-| Trial-to-paid | Paid conversions / trial starts |
-| LTV | ARPU x average lifetime |
-| Payback period | CAC / monthly gross profit per user |
+| Trial-to-paid | Distinct first-paying users from matured trials / eligible users in those matured trials |
+| Observed revenue per acquired user | Cumulative cohort revenue through a stated age / acquired users in that cohort. For a lifetime forecast, specify future retention and margin assumptions. |
+| Payback period | First cohort age at which cumulative contribution after variable costs covers cohort acquisition spend. Report “not reached by [age]” if the data ends earlier. |
+
+For example, a cohort of 100 acquired users costs $600 to acquire. Contributions of $400 and $300 in the first two months recover the acquisition spend during month two. Dividing CAC by one month’s profit per user assumes constant contribution.
 
 ## Optimization levers
 
@@ -119,7 +122,7 @@ Risks:
 | Metric | Current | Target/decision rule |
 |---|---|---|
 
-## App Store follow-up
+## Store configuration follow-up
 - `in-app-subscriptions`:
 - `in-app-purchases`:
 - `subscription-lifecycle`:

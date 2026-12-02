@@ -1,137 +1,41 @@
-# ASO.dev Local AI Companion MCP
+# ASO.dev Console MCP reference
 
-This is the local MCP/Companion contract used by ASO.dev skills when they need live data from the active ASO.dev editor.
+The local AI Companion in the ASO.dev desktop app serves Streamable HTTP at `http://127.0.0.1:42111/mcp` by default. Use the port and `X-Client-Secret` in the configuration copied from ASO.dev. Store credentials stay in the app. For clients using raw HTTP, an authenticated `GET /status` checks reachability, `GET /openapi.json` lists supported routes, and MCP initialization establishes the session for `tools/list` and `tools/call`. Avoid putting secrets in chat or logs.
 
-The companion runs locally at:
+## Select the operation
 
-- `http://localhost:42111`
-- `http://127.0.0.1:42111`
-
-The default port is `42111`, but ASO.dev settings may allow the user to change it. If a connection fails, ask the user to confirm the active AI Companion port and copied config.
-
-This localhost surface is not the ASO.dev product API. Do not infer future product API endpoints, auth, payloads, or behavior from this MCP server. Public Developer API and Partners API notes live in `tools/asodev-public-api.md`.
-
-## MCP Tools
-
-Prefer MCP tools when the agent can call them directly.
-
-| Domain | Read | Fill/update draft |
+| Task | Read | Write path and destination |
 |---|---|---|
-| Apple metadata | `get_editor_data` | `bulk_fill` |
-| Google metadata | `get_google_editor_data` | `bulk_fill_google` |
-| Featuring nomination | `get_nomination_data` | `fill_nomination` |
-| In-App Event | `get_app_event_data` | `fill_app_event` |
-| Single review | `get_review_data` | `fill_review` |
-| Review list | `get_reviews_data` | `fill_reviews` |
-| Project context | `get_project_context` | `save_project_context` |
-| Validation | `validate_ai_companion_data` | none |
+| Default Apple listing | `get_editor_data`, optionally expand locales for a storefront with `country` or select the title/subtitle/keyword trio with `asoOnly` | `bulk_fill` to open editor |
+| Google main listing | `get_google_editor_data` with exact Play locale codes | `bulk_fill_google` to open editor. For custom listing or experiment text, prepare a diff for Play Console. |
+| Google release notes | Same Google read on the Release page. Check returned package, track and release | Same Google fill scoped to `releaseNotes` on that page |
+| Apple/Google missing locales | Read locale inventory first | `create_editor_locales` or `create_google_editor_locales` for explicitly requested locales in metadata editor |
+| Apple/Google screenshots | `get_apple_media_data` or `get_google_media_data` | Import stages local files. `save_apple_media` or `save_google_media` uploads pending changes |
+| Storyboard | `get_screenshot_generator_data`, `plan_screenshot_storyboard` | `apply_screenshot_generator_plan` updates the generator |
+| Apple library assets | `get_asset_library_data`, `get_asset_library_asset_details` | `upload_asset_library_files` uploads to the library. `add_asset_library_assets_to_pages` stages placement on an existing version, custom page or treatment |
+| Apple featuring | `get_nomination_data` | `fill_nomination` edits the form. `create_nomination` creates a remote draft. Submit in App Store Connect |
+| Apple In-App Event | `get_app_event_data` | `fill_app_event` stages fields. `upload_app_event_media` uploads event media |
+| Reviews | `get_review_data`, `get_reviews_data` or Google equivalents `get_google_review_data`, `get_google_reviews_data` | Stage replies with fill tools. Use the authorized submit operation for public replies |
+| Prices and subscriptions | `get_apple_subscription_pricing`, `get_google_pricing_data`, `get_google_subscription_details` | Price fills stage changes. `update_google_subscription_listings` directly patches Play subscription text |
 
-The `fill_*` tools fill ASO.dev drafts. They do not submit to App Store Connect unless a separate tool explicitly says it submits.
+Check exact tool names and effects with `tools/list` and `get_mcp_capabilities` on the installed build. Context tools are debug-only. Saving a context can also update the canonical brand and aliases in the project. A read can succeed while the screen is closed even if the following fill requires it open. For `screen_required`, use the activity list's **Open** action and verify the target again. If a tool or connection is unavailable, produce the requested analysis or a paste-ready diff from supplied evidence.
 
-## Localhost HTTP Endpoints
+## Validation and scoped writes
 
-Use these only when the agent cannot call MCP tools but can call the local companion HTTP endpoints.
+The validator takes a target and either the proposed `data` or the active screen's state. For a partial listing edit, validate the complete candidate for each affected locale by merging the changed fields with the current values. Fill only the requested delta. Review warnings, including duplicate terms. A successful validator result covers its field rules, and cannot establish indexing, traffic, policy approval or publication.
 
-| Domain | Read endpoint | Fill endpoint |
-|---|---|---|
-| Apple metadata | `POST /apple/metadata/editor/get-data` | `POST /apple/metadata/editor/bulk-fill` |
-| Google metadata | `POST /google/metadata/editor/get-data` | `POST /google/metadata/editor/bulk-fill` |
-| Nomination | `POST /apple/nominations/get-data` | `POST /apple/nominations/fill` |
-| In-App Event | `POST /apple/app-events/get-data` | `POST /apple/app-events/fill` |
-| Single review | `POST /apple/reviews/get-data` | `POST /apple/reviews/fill` |
-| Review list | `POST /apple/reviews/get-list-data` | `POST /apple/reviews/fill-list` |
-| Project context | `POST /project/context/get` | `POST /project/context/save` |
-| Validation | `POST /ai-companion/validate` | none |
-
-Utility endpoints:
-
-- `GET /status`
-- `GET /openapi.json`
-
-Required local header: `X-Client-Secret`.
-
-For raw MCP JSON-RPC, initialize first, keep `MCP-Session-Id`, then call `tools/list` and `tools/call`.
-
-Public docs may contain legacy HTTP examples such as `/apple/metadata/editor/get` or `bulk_fill`. Prefer the active local `GET /openapi.json` and MCP `tools/list` as the source of truth for the running build.
-
-## Standard Workflow
-
-1. Read the active page/entity with the matching `get_*` operation.
-2. Read `get_project_context` when positioning, tone, support policy, review policy, or brand constraints matter.
-3. Draft only requested fields.
-4. Validate with `validate_ai_companion_data` before any fill.
-5. Fill only when the user explicitly asks to apply, fill, update, save a draft, or generate drafts in the editor.
-6. Summarize changed fields and fields intentionally left untouched.
-
-## Common Arguments
-
-- `pageId`: optional. Omit it to use the active ASO.dev page.
-- `locales`: locale codes such as `["en-US", "de-DE"]`.
-- `fields`: field names to read/fill. Omit to read all supported fields.
-- `country`: Apple metadata cross-localization country, for example `US`.
-- `asoOnly`: Apple metadata boolean for title/subtitle/keywords only.
-- `reviewId`: optional for review operations. Omit it to use the active review card.
-
-## Apple Metadata
-
-Apple localization fields:
-
-- `title`
-- `subtitle`
-- `description`
-- `promotionalText`
-- `whatsNew`
-- `marketingUrl`
-- `supportUrl`
-- `privacyPolicyUrl`
-- `privacyChoicesUrl`
-- `privacyPolicyText`
-- `keywords` as an array of strings
-
-Apple fill payload:
+For example, after reading the existing title, validate a subtitle candidate:
 
 ```json
-{
-  "locales": ["en-US"],
-  "fields": ["title", "subtitle", "keywords"],
-  "data": {
-    "en-US": {
-      "title": "Example App",
-      "subtitle": "Plan smarter every day",
-      "keywords": ["planner", "tasks", "calendar"]
-    }
-  }
-}
+{"target":"appMetadata","data":{"localizations":{"EN_US":{"title":"Example Planner","subtitle":"Organize your study week"}}}}
 ```
 
-## Validation Targets
+For an authorized editor fill on that verified locale:
 
-Use canonical targets:
+```json
+{"locales":["EN_US"],"fields":["subtitle"],"data":{"EN_US":{"subtitle":"Organize your study week"}},"confirmApply":true}
+```
 
-- `appMetadata`
-- `googleMetadata`
-- `appEvent`
-- `nomination`
-- `review`
-- `reviewList`
+Use the keys from the source snapshot. For example, the Apple editor returns enum names such as `EN_US`, while a Google listing can return `en-US`. Apple keyword-field text is a single comma-separated string. Other supported validation targets include `googleMetadata`, `keywordsColor`, `appEvent`, `nomination`, `review`, `reviewList`, `googleReview` and `googleReviewList`. For a different operation, inspect its own contract. Report actual results and partial failures. Before retrying an interrupted write, read its destination.
 
-## Fill Safety
-
-Do not fill when:
-
-- The active page/entity is ambiguous.
-- The user only asked for analysis.
-- Validation returns blocking errors.
-- Required facts are missing.
-- The draft changes prices, availability, subscriptions, product IDs, dates, review complaints, legal/compliance claims, or support policy without explicit user intent.
-
-## Planned MCP Domains
-
-Planned local MCP surfaces:
-
-- IAP localization
-- subscription localization
-- pricing and availability
-- CPP/PPO later
-
-Until matching MCP tools/endpoints exist, domain skills should produce save-ready drafts and diffs, not claim live fills.
+[Console MCP setup and full catalog](https://aso.dev/metadata/mcp-server/) · [Data MCP for App Store research](https://aso.dev/tools/mcp/)

@@ -1,50 +1,48 @@
 ---
 name: in-app-purchases
-description: "Use for App Store consumable and non-consumable In-App Purchases: metadata, localization, pricing/availability notes, promoted IAP readiness, validation, and ASO.dev local MCP fill when that surface is available."
+description: "Prepare localized Apple In-App Purchase or Google Play one-time product copy, confirm entitlements and regional availability, and stage supported changes with ASO.dev Console MCP."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # In-App Purchases
 
-Use this skill for consumable and non-consumable IAPs. Use `in-app-subscriptions` for auto-renewable subscriptions and non-renewing subscription-like products.
+Use this skill for Apple IAPs and Google Play one-time products. For recurring plans, use `in-app-subscriptions`.
 
 ## MCP workflow
 
-1. Use `app-store-connect-mcp`.
-2. Read the product by product ID or active editor/page before editing.
-3. Preserve product ID, type, reference name, entitlement, quantity, price, availability, and review status unless the user explicitly asks to change them.
-4. Validate draft data before fill/update.
-5. IAP localization tools are planned. If the active MCP does not expose IAP tools yet, produce a save-ready diff and say live fill is unavailable in the current MCP surface.
+1. Identify the store, app, product ID and purpose of the purchase. Confirm what the user receives, whether it is consumed and, for time-limited access or a rental, its duration. Preserve the store's configured type.
+2. **Apple.** Use ASO.dev Console MCP `get_apple_in_app_purchases_data` for display names, descriptions and the working version. It includes non-renewing subscriptions. An open editor may return unsaved edits; retain them. Regional app/IAP prices are available separately via `get_apple_app_pricing`.
+3. **Apple localization.** Show a field-by-locale diff for the exact product. With approval, stage the selected text using `fill_apple_in_app_purchase_localizations` on the open In-App Purchases screen. Send only changed `name` and `description` under `inAppPurchases[product ID or Apple ID].localizations[locale]`, with `confirmApply: true`. A new locale needs a display name. Apple requires 2–30 characters for that name and at most 45 for the description. A one-character name such as `金` fails the store minimum even if the editor accepts it. An invalid entry rejects the entire fill. Review the returned result and save the staged changes in the editor. [Apple IAP fields](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/)
+4. **Google Play.** For a one-time product identify the package, product and purchase option (buy or rent). Read regional prices/availability with `get_google_pricing_data`. Use the one-time product editor or a supplied catalog export for its localized name and description. In the ASO.dev one-time product editor the title and description are required, with limits of 55 and 200 characters. Return a diff for the product’s localization, keeping buy/rent terms specific to each purchase option.
+5. For price changes see `pricing-availability`. Data MCP's public App Store metadata cannot confirm product entitlements, an owned product's review state or transaction revenue.
 
-## Required snapshot
+## Snapshot for the requested change
 
 - Product ID
-- Type: consumable or non-consumable
+- Store and product type; for Google Play, purchase option ID and type
 - Reference name
 - Display name and description by locale
 - Price or price tier
 - Availability/territories
-- Review screenshot/image
-- Promoted IAP image, if any
+- Apple review screenshot and promoted IAP image, if applicable
 - Status
 
 ## ASO.dev editor surfaces
 
-Account for ASO.dev IAP editor concepts when present:
+In the Apple IAP editor, check the following when relevant.
 
-- Product type: consumable or non-consumable. Auto-renewable subscriptions belong in `in-app-subscriptions`; non-renewing subscription-like access should be handled as a consumable-style IAP only when that matches the App Store configuration.
-- Apple limits: IAPs go through separate review, every purchase needs localization, prices use price tiers, availability can be country-restricted, changes do not require an app update, and apps can have up to 10,000 IAPs.
+- For an Apple product, check localization, country availability and review status independently of the app version; use the reported price points.
 - IAP edit card: reference name, product ID, localizations, review notes, App Review image, Promoted IAP image, and missing-metadata status.
 - Bulk localization: create/manage localizations for names and descriptions across supported locales; track character counters, readiness, and per-locale status.
 - Action panel: regional availability, price tier editor, delete purchase, and notes/images for App Review.
 - Review assets: IAP review images are required; review notes should explain the purchase clearly for App Review.
-- Local changes: ASO.dev applies edits locally first. App Store Connect is unchanged until Save; after Save, the IAP can be submitted for review if required fields are complete.
+- Review and publication: Save sends the draft to App Store Connect. Changes to localized text require review and the old text remains visible until approval. Submit the first item of each IAP type with a new app version. Later items of that type can be submitted separately once the first is approved and the app has an approved version. [Apple submission rules](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)
 
 ## Copy rules
 
 - Consumables must state what is consumed or topped up.
-- Non-consumables must state the permanent unlock/value.
+- For a permanent unlock, state what the user keeps. For time-limited access or a Play rental, use the configured access period.
 - Do not invent quantities, features, duration, price, or availability.
 - Do not use “lifetime” unless the product is truly permanent.
 - Product IDs and reference names are internal; do not optimize them as user copy.

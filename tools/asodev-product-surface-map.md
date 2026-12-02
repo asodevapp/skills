@@ -1,31 +1,34 @@
 # ASO.dev Product Surface Map
 
-Public ASO.dev docs checked on 2026-05-02 for skill coverage.
+Match the task to the source that owns the data. The Console and Data MCP contracts below were checked on 2026-12-01. For an installed server, discover the available tools before constructing a call.
 
 ## Covered by Skills
 
 | ASO.dev surface | Skill coverage | Notes |
 |---|---|---|
-| AI Companion MCP | `app-store-connect-mcp`, `tools/aso-dev-local-mcp.md` | Localhost MCP/Companion for editor reads and draft fills. |
-| Developer API | `asodev-public-api`, `tools/asodev-public-api.md` | Public OpenAPI surface for developer-facing integrations; currently sparse and expected to expand. |
-| Partners API | `asodev-public-api`, `keyword-research`, `keyword-coverage`, `tools/asodev-public-api.md` | Public OpenAPI surface for partner-facing integrations; current snapshot includes dictionaries and live keyword rankings. |
+| Console MCP | `app-store-connect-mcp` | Local project, connected Apple and Google Play accounts. Inspect each tool's effect, required screen and input schema. |
+| Data MCP | `asodev-data-mcp`, `keyword-research`, `competitor-analysis` | Metered App Store market research and project tracking lists. An Android entry in a project's app inventory does not establish coverage of Google Play ranks. |
+| Developer REST API | `asodev-public-api` | OpenAPI operations for scripts and scheduled reports. Use the published schema and per-operation credit estimates. |
+| Play Console acquisition and experiments | `android-aso`, `app-analytics`, `google-play-listing-experiments` | Use listing-level reports, targeting settings and the experiment result supplied by Play. |
+| Google Play promotional content | `google-play-promotional-content`, `seasonal-calendar` | Plan offers, time-limited events and major updates using Play Console's eligibility and available audiences. |
 | Applications / Projects | `app-context`, `current-metadata-fetch`, `metadata-editor` | Project app list, pinned/unpinned apps, `.p8` API-key app discovery, app switching, base locale, bundle ID, version, and app state. |
 | Metadata Editor / Bulk Editor | `current-metadata-fetch`, `metadata-editor`, `metadata-validation`, `localization-cross-localization`, `keyword-coverage`, `app-store-connect-mcp` | App Store metadata workflow for versions, localizations, keyword metrics/suggestions, validation, import/export, Fastlane, direct App Store Connect save, review submission, and AI Companion draft fills. |
 | Cross Localization | `localization-cross-localization`, `keyword-coverage` | App Store cross-locales and market adaptation. |
-| Review Submissions | `aso-audit`, `app-analytics`, `metadata-editor` | Recent App Review submissions, status, submitted version/platform, submission date, actors, submitted items, and future App Review messaging surface. |
+| Review Submissions | `aso-audit`, `app-analytics`, `metadata-editor` | Recent App Review submissions, status, submitted version/platform, submission date, actors, submitted items, and conversations with App Review. The ASO.dev screen distinguishes saving a reply draft from sending it. |
 | Subscriptions | `in-app-subscriptions`, `subscription-lifecycle`, `pricing-availability` | Subscription metadata, localization, lifecycle, and pricing. |
 | Subscription Pricing | `pricing-availability`, `monetization-strategy` | PPP, Big Mac, Spotify/Netflix, Starbucks, Numbeo, iPhone index, fixed payout, multiplier, downloadable/applicable CSV price templates, Excel import. |
 | In-App Purchases | `in-app-purchases`, `pricing-availability` | Consumable/non-consumable IAP metadata, product IDs, bulk localization, regional availability, price tiers, review notes/images, local changes, saving, and App Review submission. |
 | In-App Events | `in-app-events`, `seasonal-calendar`, `app-analytics` | Event strategy, metadata, localized media, deep links, badges, audience, cost, availability, review submission, analytics, and calendar planning. |
 | Screenshots and Videos | `screenshot-brief`, `cpp-ppo-pages`, `figma-json-localization` | Briefing, ordering, bulk folder upload, localized media sets, device/file detection, uploader readiness, CPP/PPO assets. |
-| Figma screenshot JSON localization | `figma-json-localization`, `localization-cross-localization` | Localize Figma/ASO.dev screenshot JSON to all App Store Connect locales while preserving all system/template tags. |
+| Figma screenshot JSON localization | `figma-json-localization`, `localization-cross-localization` | Localize screenshot JSON for the requested store locales while preserving template tags and structure. |
 | PPO / CPP | `cpp-ppo-pages`, `apple-search-ads-intelligence`, `screenshot-brief` | PPO default-page A/B tests; CPP direct-link campaign pages with localized promo text, screenshots/videos, keyword tags, analytics, and ad/keyword alignment. |
 | Reviews | `reviews-ratings` | Replies, reports/complaints, CSV review analysis, sentiment, feature-request mining, rating strategy. |
 | Measurements | `app-analytics` | Metrics, release markers, before/after analysis. |
 | ASO Check / App Info / Global Overview | `aso-audit`, `competitor-analysis` | Full ASO health and country/localization diagnostics. |
 | Changelog / Timeline | `aso-audit`, `app-analytics`, `competitor-analysis` | Historical metadata, screenshots, icons, releases, ranking context. |
 | Keywords / Spy / Search Term Rank | `keyword-research`, `keyword-coverage`, `competitor-analysis` | Keyword/search query CSV analysis, keyword discovery, competitor gaps, SAP and monthly search term data. |
-| Ads Intelligence | `apple-search-ads-intelligence`, `cpp-ppo-pages` | App Ads, Keyword Ads, creative/CPP analysis. |
+| ASO.dev Ads Intelligence | `apple-search-ads-intelligence`, `cpp-ppo-pages` | App Ads and Keywords Ads for observed creatives, CPP Explorer for pages, SOV for sampled ad-slot share over time, Auction Insights for a point-in-time observation. |
+| Advertiser's Apple Ads account | `apple-ads-campaign-planning`, `apple-ads-performance` | Campaign configuration, search terms, spend, taps and attributed downloads come from Apple Ads. Match the app, market and period before comparing them with ASO.dev organic data. |
 | Security / Projects / Access | `app-context`, `app-store-connect-mcp` | Direct local requests, API keys, service accounts, proxies, permissions. |
 
 ## Public Docs Referenced
@@ -61,8 +64,10 @@ Public ASO.dev docs checked on 2026-05-02 for skill coverage.
 - `https://aso.dev/blog/calendar/`
 - `https://developer.aso.dev/docs/`
 - `https://developer.aso.dev/openapi/developer-v1.json`
-- `https://partners.aso.dev/docs/`
-- `https://partners.aso.dev/openapi/partners-v1.json`
+- `https://aso.dev/tools/mcp/`
+- `https://aso.dev/tools/mcp-workflows/`
+- `https://aso.dev/google-play/metadata/editor/`
+- `https://aso.dev/google-play/metadata/reviews/`
 
 ## Not Yet Modeled as Separate Skills
 
@@ -82,14 +87,14 @@ Use these ASO.dev docs as surface-specific context:
 | `https://aso.dev/metadata/editor/` | Smart App Store metadata editor: versioning, localization management, keyword metrics/suggestions, validation, import/export, Fastlane, direct App Store Connect save, review submission, and AI Companion entry point. |
 | `https://aso.dev/metadata/bulk-editor/` | Bulk-edit one metadata field across all App Store localizations; useful for What's New, mass translation, keyword validation, recommendations, and translation provider workflows. |
 | `https://aso.dev/metadata/cross-localization/` | Cross-localization uses additional App Store localizations indexed in a country to expand title/subtitle/keyword coverage; avoid duplicate keywords, empty localizations, cross-locale phrase assumptions, and AI claims for mainland China unless certified. |
-| `https://aso.dev/metadata/review-submissions/` | Shows recent App Review submissions per app, including status, submitted version/platform, submission date, actor, and submitted items; App Review messaging is marked as coming later. |
+| `https://aso.dev/metadata/review-submissions/` | Shows recent submissions, their status, version, actor and items. In the Conversations view the team can read correspondence, save a reply draft with attachments or send it to App Review. |
 | `https://aso.dev/tools/timeline/` | Timeline is App Store Connect API-backed release and metadata history: release dates, keyword changes, title/subtitle changes, and a limited API history for some fields. |
 | `https://aso.dev/metadata/editor-subscriptions/` | Subscription editor covers subscription creation/management, durations, terms, payment frequency, automatic localization, and handoff to price editing. |
 | `https://aso.dev/metadata/editor-pricing/` | Subscription price editor supports Apple price points, PPP, Big Mac, Spotify, Netflix, Starbucks, Numbeo, iPhone cost index, fixed payout, multiplier, Excel import/export, schedule changes, and per-country point editing. |
 | `https://aso.dev/metadata/editor-in-app-purchases/` | IAP editor covers consumable/non-consumable products, product IDs, reference names, localization status, machine translation for names/descriptions, regional availability, price tiers, irreversible deletion, review notes/images, Promoted IAP images, local-before-save changes, saving to App Store Connect, and separate App Review submission. |
-| `https://aso.dev/metadata/editor-in-app-events/` | In-App Events editor covers up to 10 events, localized event metadata/media, deep links, badges, priority, audience, cost, availability, calendar planning, review submission, and analytics. |
+| `https://aso.dev/metadata/editor-in-app-events/` | In-App Events editor supports localized event metadata/media, deep links, badges, priority, audience, cost, availability, calendar planning, review submission, and analytics. Apple allows up to 15 approved events per app and 10 published at once. [Apple event limits](https://developer.apple.com/app-store/in-app-events/) |
 | `https://aso.dev/metadata/editor-screenshots/` | Bulk Screenshot and Video uploader handles localized media sets, device/file detection from folders and filenames, alphabetical ordering, videos before screenshots, individual edits, and upload troubleshooting. |
-| `https://aso.dev/metadata/ppo/` | PPO runs A/B tests on the default App Store product page with up to 3 treatments and one live experiment per app version; screenshots/videos can change without app update, icon tests require bundled icons. |
+| `https://aso.dev/metadata/ppo/` | PPO runs A/B tests on the default App Store product page with up to three treatments in one test at a time. Screenshot and preview tests can use reviewed assets. Icon tests require bundled icons. |
 | `https://aso.dev/metadata/cpp/` | CPPs are direct-link campaign pages for targeted audiences; ASO.dev adds multi-localization creation, localization copying, bulk screenshots/videos, promo text translation, keyword tags from Apple suggestions, validation, save, review, and analytics workflows. |
 | `https://aso.dev/tools/reviews/` | Reviews tool supports API-key based review filtering/replies, AI-generated replies, review reporting via app-specific password, complaint modes, AI templates, and translation language switching. |
 | `https://aso.dev/tools/measurements/` | Measurements uses an app-specific password for App Store metrics, pinned metrics, current-vs-previous period comparison, release markers, and metrics such as impressions, page views, downloads, sales, revenue, sessions, and active devices. |
@@ -104,4 +109,4 @@ The App Store Metadata Editor is broader than text editing. It covers:
 - direct save to App Store Connect, review submission/cancel/publish workflow, and data refresh from App Store Connect
 - metadata import/export through zip, Fastlane, Excel, and Excel reports, plus copying metadata from another version, platform, or app
 
-Agent behavior: use `metadata-editor` for text/ASO work, `metadata-validation` before fills/saves, `current-metadata-fetch` for active state, `keyword-research`/`keyword-coverage` for keyword decisions, and `app-store-connect-mcp` only when the user explicitly wants ASO.dev drafts filled.
+Use the editor and validation skills for field-level changes. Read the current contract of the installed Console MCP tool before applying a change. The ASO.dev screen can offer more actions than its tool.

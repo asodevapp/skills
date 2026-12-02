@@ -2,7 +2,7 @@
 
 Agent Skills for App Store Optimization workflows at ASO.dev, compatible with Codex and other tools that consume `SKILL.md` folders.
 
-Each skill is a folder with a single `SKILL.md` file:
+Each skill has an entry point at the following path.
 
 ```text
 skills/<skill-name>/SKILL.md
@@ -12,26 +12,25 @@ Skill names match folder names and use lowercase letters, digits, and hyphens.
 
 The root `marketplace.json` describes the full ASO.dev skill pack for tools that consume plugin/marketplace manifests. `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` make the same pack installable as a Claude Code plugin marketplace. Claude Code discovers skill folders automatically from the default `skills/` directory.
 
-## Local Companion
+## Choose a data source
 
-The current live integration is the ASO.dev local AI Companion MCP:
+| What you need | Where to get it |
+| --- | --- |
+| Inspect the selected app, stage Apple metadata or Google Play main listing edits, or respond to its reviews | **ASO.dev Console MCP** connects to the desktop app at `http://127.0.0.1:42111/mcp` by default. Use the configuration copied from ASO.dev, including its local client secret. Console calls use no Developer API credits. |
+| Check App Store search results, keyword movements, popularity, charts or a competitor's stored reviews | **ASO.dev Data MCP** connects at `https://mcp.aso.dev/mcp` using OAuth or a Developer API key. Queries use Developer API credits. The connector also manages tracked keyword lists. |
+| Plan Apple Ads campaigns or review spend, search terms and attributed downloads | Use the advertiser's Apple Ads settings or report. ASO.dev Ads Intelligence supplies sampled competitor ads, creatives and Share of Voice. Data MCP can supply organic search context for the same storefront. |
+| Assess Google Play search traffic, acquisition, custom listings or experiment outcomes | Use the relevant Play Console report, experiment result or supplied export. Record its package, country, language, period and metric. |
+| Run an unattended report or analyze a supplied file | Use the Developer API for scheduled queries. For a one-off analysis, use an existing export when it contains the requested evidence. |
 
-- `http://localhost:42111`
-- `http://127.0.0.1:42111`
+For an Apple listing refresh, use Data MCP to identify a change in search visibility. Use Console MCP to read the editable version, propose field-level changes and stage the approved draft. Clients accessing Console MCP must be able to reach the computer running ASO.dev. A cloud connector can use Data MCP independently.
 
-The local MCP/Companion surface is not the ASO.dev product API. Do not assume the future API repeats MCP tool names, endpoints, payloads, or auth.
-
-Technical references for tool surfaces live in `tools/`:
-
-- `tools/aso-dev-local-mcp.md` - current localhost MCP tools, endpoints, payloads, and safety rules.
-- `tools/asodev-public-api.md` - ASO.dev Developer API and Partners API OpenAPI sources, auth/header notes, and MCP separation rules.
-- `tools/asodev-product-surface-map.md` - public ASO.dev product surfaces mapped to skills.
+[Console MCP setup and tools](https://aso.dev/metadata/mcp-server/) · [Data MCP setup and credits](https://aso.dev/tools/mcp/) · [Worked examples using both servers](https://aso.dev/tools/mcp-workflows/)
 
 ## Install
 
 These skills use the common `SKILL.md` Agent Skills format. Install by copying the folders from `skills/*` into the target agent's skills directory.
 
-`tools/` contains repository-level technical references, not Agent Skill folders. If an agent is installed outside this repository and needs detailed MCP endpoint/payload docs or public API OpenAPI notes, keep this repository in the workspace or copy `tools/` into the project root as reference documentation.
+Individual skills can also be copied on their own. Repository-wide references are available for [Console MCP](tools/aso-dev-local-mcp.md), [the Developer API](tools/asodev-public-api.md) and [ASO.dev product workflows](tools/asodev-product-surface-map.md).
 
 ### Codex
 
@@ -46,7 +45,7 @@ Restart Codex after copying if the session is already running.
 
 ### Claude Code
 
-Recommended GitHub marketplace install after this repository is published:
+Install from GitHub inside Claude Code:
 
 ```text
 claude
@@ -62,7 +61,7 @@ claude
 > /plugin install asodev-skills@asodev-skills
 ```
 
-Claude Code uses slash commands inside a `claude` session for marketplace installs; `claude install-skill github.com/...` is not the documented install command.
+After installing the plugin, invoke a skill by its qualified name, for example `/asodev-skills:aso-audit`.
 
 For official Anthropic marketplace submission, use the Claude.ai or Console submission forms and the prepared fields in [`OFFICIAL_MARKETPLACE_SUBMISSION.md`](OFFICIAL_MARKETPLACE_SUBMISSION.md).
 
@@ -80,7 +79,7 @@ mkdir -p .claude/skills
 cp -R skills/* .claude/skills/
 ```
 
-Restart Claude Code, then ask "What Skills are available?" or invoke a skill with `/skill-name`.
+After copying individual skills, restart Claude Code and invoke one by name, for example `/aso-audit`.
 
 For Claude.ai, upload skills through the Claude Skills UI instead of copying to a local directory.
 
@@ -146,13 +145,13 @@ claude plugin validate .
 
 The validator checks:
 
-- every skill folder has `SKILL.md`
+- every skill folder has `SKILL.md` and a working catalog link in this README
 - YAML frontmatter parses correctly
 - `name` and `description` exist
 - `name` matches the folder name
-- skill names use Codex-friendly lowercase hyphen format
+- names and descriptions meet Agent Skills length limits, and names use lowercase letters, digits and single hyphen separators
 - `marketplace.json` parses and points to a plugin source
-- `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` parse using Claude Code's default `skills/` discovery
+- `.claude-plugin/marketplace.json` matches the root manifest, and `.claude-plugin/plugin.json` supports Claude Code’s default `skills/` discovery or valid explicit directories
 - repository tool references in `tools/` exist and are non-empty
 
 Expected output:
@@ -165,89 +164,62 @@ All skills look valid.
 
 ### Tools and Integrations
 
-- `app-store-connect-mcp` - local MCP and localhost Companion workflow; detailed contract is in `tools/aso-dev-local-mcp.md`
-- `asodev-public-api` - Developer API and Partners API integration workflow; live OpenAPI sources and current sparse-contract notes are in `tools/asodev-public-api.md`
+- [app-store-connect-mcp](skills/app-store-connect-mcp/SKILL.md) - ASO.dev Console MCP for Apple and Google Play. Discover available tools, read editor state and distinguish drafts from store writes.
+- [asodev-data-mcp](skills/asodev-data-mcp/SKILL.md) - ASO.dev Data MCP for App Store research, credit estimates and tracked keyword lists.
+- [asodev-public-api](skills/asodev-public-api/SKILL.md) - integrate the Developer REST API using the published OpenAPI contract.
 
 ### Core Workflow
 
-- `aso-audit` - full ASO health check across metadata, keywords, creative, reviews, monetization, competitors, and analytics
-- `current-metadata-fetch` - read current Apple/Google editor metadata
-- `metadata-validation` - validate drafts before filling
-- `app-context` - read or write per-app project context
-- `app-analytics` - interpret ASO.dev Measurements and App Store metric changes
+- [aso-audit](skills/aso-audit/SKILL.md) - full ASO health check across metadata, keywords, creative, reviews, monetization, competitors, and analytics
+- [current-metadata-fetch](skills/current-metadata-fetch/SKILL.md) - read current Apple/Google editor metadata
+- [metadata-validation](skills/metadata-validation/SKILL.md) - validate drafts before filling
+- [app-context](skills/app-context/SKILL.md) - assemble an app brief from supplied product facts and available project context
+- [app-analytics](skills/app-analytics/SKILL.md) - interpret Apple Measurements and Google Play acquisition reports in their native units
 
 ### Metadata and Localization
 
-- `android-aso` - Google Play Store metadata, creative, ratings, and experiments
-- `metadata-editor` - rewrite and bulk-fill App Store / Google Play metadata
-- `figma-json-localization` - localize Figma/ASO.dev screenshot JSON to all App Store Connect locales while preserving all system/template tags
-- `keyword-research` - analyze keyword/search query CSVs and prioritize ASO keywords using ASO.dev keyword, Spy, SAP, and Search Term Rank data
-- `keyword-coverage` - plan CSV-derived or researched keyword distribution across fields/locales
-- `localization-cross-localization` - localize metadata and cross-localization strategy
-- `whats-new-release-notes` - write release notes / What's New
-- `seasonal-calendar` - seasonal ASO, holiday campaigns, keyword swaps, and timing/revert plans
+- [android-aso](skills/android-aso/SKILL.md) - audit a Google Play listing and improve its metadata, creative and conversion
+- [metadata-editor](skills/metadata-editor/SKILL.md) - rewrite and bulk-fill App Store / Google Play metadata
+- [figma-json-localization](skills/figma-json-localization/SKILL.md) - localize Figma/ASO.dev screenshot JSON for the requested Apple or Play locales while preserving template tags
+- [keyword-research](skills/keyword-research/SKILL.md) - analyze keyword/search query CSVs and prioritize ASO keywords using ASO.dev keyword, Spy, SAP, and Search Term Rank data
+- [keyword-coverage](skills/keyword-coverage/SKILL.md) - plan CSV-derived or researched keyword distribution across fields/locales
+- [localization-cross-localization](skills/localization-cross-localization/SKILL.md) - localize metadata and cross-localization strategy
+- [whats-new-release-notes](skills/whats-new-release-notes/SKILL.md) - write release notes / What's New
+- [seasonal-calendar](skills/seasonal-calendar/SKILL.md) - seasonal ASO, holiday campaigns, keyword swaps, and timing/revert plans
 
 ### Growth
 
-- `competitor-analysis` - analyze competitors, App Info, App Clash, Spy, changelog, reviews, and creative gaps
-- `apple-search-ads-intelligence` - analyze Apple Ads intelligence, paid keyword demand, competitor ads, and CPP alignment
-- `featuring-nomination` - App Store featuring nomination strategy and drafts
-- `in-app-events` - In-App Event strategy, metadata, media direction, and localizations
-- `cpp-ppo-pages` - CPP/PPO, A/B test plans, variants, and conversion test interpretation
-- `screenshot-brief` - screenshot sequence and creative copy
+- [aso-market-entry](skills/aso-market-entry/SKILL.md) - choose a launch market and turn storefront evidence into a localized listing and measurement plan
+- [google-play-listing-experiments](skills/google-play-listing-experiments/SKILL.md) - target custom listings, design Play Console experiments and interpret the reported result
+- [google-play-promotional-content](skills/google-play-promotional-content/SKILL.md) - prepare localized Google Play events, offers and major updates
+
+- [competitor-analysis](skills/competitor-analysis/SKILL.md) - analyze competitors, App Info, App Clash, Spy, changelog, reviews, and creative gaps
+- [featuring-nomination](skills/featuring-nomination/SKILL.md) - App Store featuring nomination strategy and drafts
+- [in-app-events](skills/in-app-events/SKILL.md) - In-App Event strategy, metadata, media direction, and localizations
+- [cpp-ppo-pages](skills/cpp-ppo-pages/SKILL.md) - CPP/PPO, A/B test plans, variants, and conversion test interpretation
+- [screenshot-brief](skills/screenshot-brief/SKILL.md) - screenshot sequence and creative copy
+
+### Apple Ads (Apple Search Ads / ASA)
+
+- [apple-ads-campaign-planning](skills/apple-ads-campaign-planning/SKILL.md) - choose a placement and bid strategy, structure ad groups, and move queries from discovery to exact match
+- [apple-ads-performance](skills/apple-ads-performance/SKILL.md) - analyze account reports, calculate acquisition costs, and diagnose spend, conversion and attribution changes
+- [apple-search-ads-intelligence](skills/apple-search-ads-intelligence/SKILL.md) - research competitor ads, slot-specific Share of Voice and CPPs, then compare with organic visibility
 
 ### Reviews
 
-- `reviews-ratings` - review health, CSV review analysis, sentiment, feature requests, replies, complaint drafts, and rating strategy
+- [reviews-ratings](skills/reviews-ratings/SKILL.md) - review health, CSV review analysis, sentiment, feature requests, replies, complaint drafts, and rating strategy
 
 ### Monetization
 
-- `in-app-purchases` - IAP metadata/localization drafts; MCP fill when available
-- `in-app-subscriptions` - subscription metadata/localization drafts; MCP fill when available
-- `monetization-strategy` - monetization model, paywall, trial, and revenue strategy
-- `pricing-availability` - pricing, territory plans, and ASO.dev CSV price templates; MCP fill when available
-- `subscription-lifecycle` - trial conversion, renewal, churn, billing recovery, and win-back
+- [in-app-purchases](skills/in-app-purchases/SKILL.md) - localize Apple in-app purchases and prepare Google Play one-time product copy using the available catalog
+- [in-app-subscriptions](skills/in-app-subscriptions/SKILL.md) - localize subscription listings, stage Apple drafts or apply approved Google Play text updates
+- [monetization-strategy](skills/monetization-strategy/SKILL.md) - monetization model, paywall, trial, and revenue strategy
+- [pricing-availability](skills/pricing-availability/SKILL.md) - plan territory changes, review ASO.dev CSV templates and stage supported price edits
+- [subscription-lifecycle](skills/subscription-lifecycle/SKILL.md) - trial conversion, renewal, churn, billing recovery, and win-back
 
-## Current MCP Surfaces
+## Applying changes
 
-Detailed endpoints and payload examples are in `tools/aso-dev-local-mcp.md`.
-
-The current local MCP supports these draft/read workflows:
-
-| Domain | Read | Fill/update draft |
-|---|---|---|
-| Apple metadata | `get_editor_data` | `bulk_fill` |
-| Google metadata | `get_google_editor_data` | `bulk_fill_google` |
-| Featuring nomination | `get_nomination_data` | `fill_nomination` |
-| In-App Event | `get_app_event_data` | `fill_app_event` |
-| Single review | `get_review_data` | `fill_review` |
-| Review list | `get_reviews_data` | `fill_reviews` |
-| Project context | `get_project_context` | `save_project_context` |
-| Validation | `validate_ai_companion_data` | none |
-
-Planned MCP surfaces include IAP localization, subscription localization, pricing/availability, and later CPP/PPO.
-
-## Public API Surfaces
-
-Detailed OpenAPI source links and separation rules are in `tools/asodev-public-api.md`.
-
-Current public API docs:
-
-- Developer API docs UI: `https://developer.aso.dev/docs/`
-- Developer API OpenAPI JSON: `https://developer.aso.dev/openapi/developer-v1.json`
-- Partners API docs UI: `https://partners.aso.dev/docs/`
-- Partners API OpenAPI JSON: `https://partners.aso.dev/openapi/partners-v1.json`
-
-These public APIs are separate from the local MCP. The current contracts are intentionally sparse and should be re-checked live before implementing API behavior.
-
-## Operating Rule
-
-Skills follow this pattern:
-
-1. Read current state from local MCP when the surface exists.
-2. Draft only requested fields.
-3. Validate through `validate_ai_companion_data` when supported.
-4. Fill ASO.dev drafts only when the user explicitly asks.
+For edits, match the store, app, locale and version or release track to the current console state. Show the proposed diff and use the operation for the approved effect. For example, filling a review reply stages text. Submitting the reply sends it to the store. A Data MCP keyword-list update changes ASO.dev tracking and a listing edit requires a separate Console MCP action.
 
 ## License
 

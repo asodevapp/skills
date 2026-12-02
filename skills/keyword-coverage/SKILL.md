@@ -1,99 +1,35 @@
 ---
 name: keyword-coverage
-description: "Use for keyword ideas, keyword prioritization, keyword/search query CSV-derived shortlists, competitor keyword gaps, Search Ads Popularity interpretation, and keyword distribution across metadata/locales."
+description: "Compare chosen search terms with current Apple or Google Play listing fields across locales. Find missing or repeated terms, allocate Apple keyword bytes, and propose evidence-backed metadata changes."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # Keyword Coverage
 
 Build a keyword strategy using ASO.dev keyword data, uploaded keyword CSV shortlists, competitor rankings, Search Ads Popularity, tracked keywords, and current metadata coverage from MCP.
 
-Use `keyword-research` first when the raw CSV still needs column mapping, cleaning, clustering, or opportunity scoring.
+If the shortlist is a raw CSV, map its columns, normalize dates and cluster terms by intent. Use `keyword-research` for a full opportunity analysis.
 
-## MCP metadata coverage workflow
+## Compare the shortlist with actual fields
 
-When current metadata can be read from ASO.dev:
-
-1. Use `current-metadata-fetch`.
-2. Apple: call `get_editor_data` with target `country`, `locales`, and `fields` when needed. Use `asoOnly: true` for title/subtitle/keywords coverage.
-3. Google: call `get_google_editor_data` for title, short description, and full description coverage.
-4. Normalize metadata by locale:
-   - lower-case for matching
-   - trim punctuation and duplicate spaces
-   - split Apple `keywords` arrays as individual terms
-   - keep original text for reporting and character counts
-5. Normalize keyword/search-query rows from CSV or ASO.dev data by country, locale, keyword, popularity/SAP, rank, difficulty, competitor/source, and intent.
-6. Calculate coverage per keyword/query against current metadata.
-
-## Coverage calculation
-
-Use phrase and token coverage:
-
-- Exact phrase covered: the full query appears in a field.
-- Token covered: each meaningful word appears somewhere in indexed fields.
-- Partial coverage: some but not all meaningful words are present.
-- Not covered: no meaningful words are present.
-- Wasted coverage: repeated words across fields without a clear strategic reason.
-
-Ignore or downweight stop words and generic terms such as `app`, `free`, `best`, unless they are meaningful in that locale/query.
-
-Field weights:
-
-| Platform | Field | Weight | Notes |
-|---|---|---:|---|
-| Apple | title | 1.00 | Highest visibility and keyword weight |
-| Apple | subtitle | 0.80 | Strong indexed field |
-| Apple | keywords | 0.60 | Hidden indexed field; avoid duplicates from title/subtitle |
-| Apple | description/promotionalText | 0.10 | Conversion context, not primary keyword coverage |
-| Google Play | title | 1.00 | Highest indexed field |
-| Google Play | shortDescription | 0.80 | Indexed and visible |
-| Google Play | fullDescription | 0.50 | Indexed; natural repetition matters |
-
-Suggested coverage score:
-
-```text
-coverage_score =
-  exact_phrase_match ? max(field_weight) :
-  token_coverage_ratio * max(field_weight_of_covered_tokens)
-```
-
-Then prioritize gaps:
-
-```text
-gap_priority =
-  relevance
-  + popularity/SAP
-  + ranking_feasibility
-  + competitor_gap_value
-  - current_coverage_score
-  - policy_or_trademark_risk
-```
-
-Do not present the score as an App Store ranking prediction. It is a planning heuristic.
+1. Record the app, store, country, language, listing identity and comparison date. Read the selected Apple listing via Console MCP `get_editor_data` (`asoOnly: true`, country or locales as appropriate), or Google Play via `get_google_editor_data`. Use a user-supplied export if offline. Label drafts as drafts. The public Apple summary cannot establish a gap in a private keyword field.
+2. Join only relevant market evidence. For iPhone use Data MCP `getAppKeywordRankingsCurrent` for the terms and optionally `getKeywordPopularityMetricsLatest` for shortlisted candidates. On Google Play use the app’s Play Console term report or a dated, market-specific rank export. Preserve missing observations.
+3. Compare original and proposed text by locale. Preserve the original punctuation and spelling for display and limit checks. For matching, use case folding where appropriate, match whole tokens and use language-appropriate segmentation for scripts without spaces.
+4. For each query, record exact phrase, constituent tokens, partial, absent, or unknown (field unavailable). Identify the specific field and locale. Repetition and token presence describe the copy; only a measured search result establishes a rank. Keep Apple description/promotional text as conversion copy, outside the name/subtitle/keyword-field coverage count. On Play, show natural coverage in the title and both descriptions, and avoid keyword repetition that impairs readability.
+5. For a proposed Apple keyword field, show the exact comma-separated string and its UTF-8 byte count including commas. Check against 100 bytes, especially for multibyte characters, then validate the draft in the editor. For cross-localized storefronts keep per-locale evidence and identify the source of any assumed cross-localization. [Apple’s field specification](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
 ## Classify keywords
 
-- Primary - 1-3 high-relevance/high-opportunity terms for app name/title or strongest visible field
-- Secondary - 5-10 relevant terms for subtitle, short description, or Apple keyword field
-- Long-tail - 10-20 specific intent terms for Apple keyword field, Google full description, CPP/PPO, and tracking
+- Primary - strongest relevant terms for the app name or title
+- Secondary - relevant terms for the Apple subtitle/keyword field or Play short description
+- Long-tail - specific intents suited to an available field, tracking, or a localized custom product page. An Apple PPO treatment can test creative for that audience. It has no keyword field.
 - Defensive - protect current rankings
-- Competitor gap - competitors rank, app does not
+- Competitor gap - a measured competitor rank alongside a checked unranked or weaker result for this app
 - Experimental - track first
 - Avoid - irrelevant, risky, trademarked, too broad
 
-## Scoring
-
-If data exists:
-
-```text
-Opportunity = relevance * 0.35
-            + popularity * 0.25
-            + ranking feasibility * 0.25
-            + conversion intent * 0.15
-```
-
-Do not invent missing SAP/rank values.
+Rank candidate changes by product relevance, evidence of demand, existing position and the cost of displacing covered terms. Keep a qualitative priority when key measurements are unavailable.
 
 ## Output
 
@@ -105,13 +41,13 @@ Country:
 Locale:
 Current metadata source: MCP / CSV / user-provided
 
-## Current indexed metadata
-| Locale | Field | Value | Characters | Indexed |
+## Current listing fields
+| Locale | Field | Value | Length and unit | Role in coverage |
 |---|---|---|---:|---|
 
 ## Coverage summary
-| Segment | Keywords | Covered | Partial | Missing | High-priority gaps |
-|---|---:|---:|---:|---:|---:|
+| Segment | Keywords | Covered | Partial | Missing | Unknown | High-priority gaps |
+|---|---:|---:|---:|---:|---:|---:|
 
 ## Best opportunities
 | Keyword | Locale | Relevance | Popularity/SAP | Current rank | Difficulty | Coverage | Action |
@@ -127,13 +63,13 @@ Current metadata source: MCP / CSV / user-provided
 
 ## Recommended Apple keyword field
 `...`
-Characters: 0/100
+UTF-8 bytes including commas: … / 100
 
-## ASO.dev actions
-1. Add to Keywords List:
-2. Track competitors:
-3. Test in metadata:
-4. Use in CPP/PPO:
+## Proposed follow-ups
+1. Terms to track:
+2. Competitor comparisons:
+3. Metadata change to test:
+4. Custom page or creative hypothesis:
 ```
 
 ## Rules
@@ -141,6 +77,6 @@ Characters: 0/100
 * Relevance beats popularity.
 * Do not use competitor trademarks.
 * Always specify country and locale.
-* Use MCP current metadata before claiming a keyword is missing.
+* Use a current editor snapshot or user-supplied fields before declaring a gap.
 * For Apple, do not duplicate title/subtitle words in the keyword field unless there is a deliberate reason.
 * For Google Play, prefer natural semantic coverage over visible keyword stuffing.

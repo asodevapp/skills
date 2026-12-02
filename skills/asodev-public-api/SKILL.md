@@ -1,37 +1,17 @@
 ---
 name: asodev-public-api
-description: "Use when the user asks about ASO.dev public APIs, Developer API, Partners API, OpenAPI docs, API keys, integration endpoints, request/response schemas, or how an external system should call ASO.dev outside the local AI Companion MCP."
+description: "Build a scheduled report, script or external integration with the ASO.dev Developer REST API using its OpenAPI contract, API keys, pagination, usage estimates and request IDs."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
-# ASO.dev Public API
+# ASO.dev Developer API
 
-Use this for external ASO.dev API integrations. This is separate from the local AI Companion MCP.
+Use the Developer API at `https://developer.aso.dev` for direct integrations. Look up the operation ID, method, path, arguments and response in the published contract before generating code. Legacy Partners API integrations should move to supported Developer API operations. [Developer OpenAPI](https://developer.aso.dev/openapi/developer-v1.json) · [Interactive reference](https://developer.aso.dev/docs/)
 
-## Source of truth
+1. Map the job to the right dataset. For example, `getAppKeywordRankingsHistory` accepts multiple Apple app IDs, terms, one storefront and a date range. `getAppRankingsHistory` measures category chart positions. Tracking-list endpoints configure monitoring. Keyword research is iPhone App Store only.
+2. Send the key from the environment in `X-API-Key`. Send `dry_run=true` as a query parameter even for POST. An estimate uses the real filters and limits. It does not execute the operation or fully validate the payload. Check `getAccountUsage` against the report budget before a large batch.
+3. Preserve `meta.request_id`, the actual `meta.usage`, snapshot dates and pagination. Distinguish rows, distinct keywords and missing observations. For current rankings with omitted keywords, reuse `meta.pagination.cursor_id` and advance the row offset. For collected search results reuse the first `meta.request_id` in the body’s `request_id` and advance the per-term app offset. Keyword lists take one-based `page` and `page_size`. Stop at the budget or last page.
+4. Inspect the error code for exhausted credit or permission limits. Honor `Retry-After` for rate limits. After an uncertain tracking-list write, read the affected list before retrying.
 
-Read the repository reference before describing endpoints:
-
-- `tools/asodev-public-api.md`
-
-Then check the live OpenAPI document for the requested surface:
-
-- Developer API: `https://developer.aso.dev/openapi/developer-v1.json`
-- Partners API: `https://partners.aso.dev/openapi/partners-v1.json`
-
-The docs may be sparse while the API is being expanded. Do not invent endpoints, schemas, permissions, rate limits, or workflows that are not present in the current OpenAPI contract or supplied by the user.
-
-## Surface selection
-
-- Use Developer API when the user is building direct product/API integrations for their own ASO.dev account, projects, apps, or developer workflows.
-- Use Partners API when the user is integrating partner-facing features, partner API keys, shared partner access, dictionaries, or keyword ranking endpoints.
-- Use `app-store-connect-mcp` instead when the user wants to read or fill the active ASO.dev editor through localhost MCP.
-
-## Operating rules
-
-1. Treat live OpenAPI as canonical for paths, methods, auth, parameters, request bodies, and response schemas.
-2. Keep MCP and public API terminology separate.
-3. Use `X-API-Key` only as a placeholder name; never ask the user to paste secrets into long-lived skill files or project context.
-4. Preserve `X-Request-ID` when the user needs traceability.
-5. When an API surface is not yet available, say that it is not in the current OpenAPI contract and offer a save-ready integration plan based on the intended workflow.
+For a conversational report, ASO.dev Data MCP at `https://mcp.aso.dev/mcp` exposes the data operations as tools with the same usage accounting. For a selected app’s listing, replies and store drafts, use ASO.dev Console MCP in the desktop app. Project inventory may contain Play package names, but the Developer API does not provide Google Play search ranks or store listing performance. For those metrics use Play-specific data supplied by the user.

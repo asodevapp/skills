@@ -2,23 +2,28 @@
 name: subscription-lifecycle
 description: "Use when the user wants to optimize subscription lifecycle and subscriber retention: trial start, trial conversion, renewal, churn, cancellation, grace period, billing retry, dunning, win-back offers, lapsed subscribers, subscriber LTV, renewal rate, or resubscribe strategy."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # Subscription Lifecycle
 
 Use this for the end-to-end subscription journey: trial -> paid conversion -> renewal -> churn prevention -> billing recovery -> win-back.
 
-Use `monetization-strategy` for paywall/pricing design. Use `in-app-subscriptions` and `pricing-availability` for App Store subscription metadata, offers, price, and availability changes.
+Use `monetization-strategy` for paywall/pricing design. Use `in-app-subscriptions` and `pricing-availability` for App Store and Google Play subscription metadata, offer terms, prices and availability.
 
 ## Workflow
 
-1. Read `app-context` or `get_project_context` when available.
+1. Scope the app, store, markets, product, billing period and signup cohort. Use an owner brief or available project context.
 2. Identify subscription products, groups, durations, trials, intro offers, promo offers, win-back offers, price changes, and target territories.
 3. Collect lifecycle metrics if available: trial starts, trial-to-paid, renewal rates, voluntary churn, billing retry/grace period recovery, win-back, LTV, MRR, refund rate, cancellation reasons, and cohort age.
-4. Diagnose the weakest lifecycle stage.
+4. Compare cohorts at the same age. Calculate trial conversion only after the trial and observation window have elapsed. Distinguish turning off auto-renew from losing paid access, and unpaid billing failures from voluntary churn.
 5. Recommend actions without inventing metrics or benchmarks.
-6. For App Store configuration changes, hand off to `in-app-subscriptions`, `pricing-availability`, or future MCP pricing/subscription tools.
+6. Source counts and renewal events from the owner's subscription or billing analytics. Data MCP's Apple reviews can surface billing complaints but cannot measure churn or establish why a subscriber left. Where outcomes are unavailable, present hypotheses with the specific cohort report needed to test them.
+
+## Store evidence and action
+
+- **Apple.** Console MCP `get_apple_subscription_offers` and `get_retention_messages` can confirm what is configured for the selected app. For copy edits use the existing `messageId` and matching editor `pageId` from `openEditors`. An approved `fill_retention_message` stages changes there. Saving `linkSubscriptionIds` moves a subscription from its previous message. A supplied `shownOffers[subscriptionId]` replaces its entire offer list, and `[]` clears it. Omit both for a text-only change. Creating a record with `create_retention_message` immediately reserves one of ten messages with an immutable reference name. Confirm that action and name first.
+- **Google Play.** Confirm product, base plan, offer and region via `get_google_subscription_details` and `get_google_pricing_data`. For recovery after a payment decline, distinguish grace (access continues), account hold (access suspended), and a recovered renewal. Segment recovery metrics by the base plan and state in the owner's data. Return configuration changes as Play Console steps unless the connected tool explicitly supports them.
 
 ## Lifecycle map
 
@@ -40,8 +45,8 @@ Install -> trial start -> trial activation -> paid conversion -> renewal
 | Trial activation | Trial users do not reach aha moment | Nurture sequence, onboarding, feature prompts |
 | Trial conversion | Trial starts do not become paid | Value recap, annual/monthly plan clarity, trial-end messaging |
 | Renewal | Month 1/2/3 renewal drops | Improve activation, lifecycle messaging, product value delivery |
-| Voluntary churn | Cancellation or disabled auto-renew | Exit survey, value recap, pause/discount if appropriate |
-| Involuntary churn | Billing retry/grace period states | Grace period, payment update messaging, server entitlement handling |
+| Voluntary churn | Paid access expired after cancellation; report disabled auto-renew separately as intent | Exit survey, value recap, pause/discount if appropriate |
+| Involuntary churn | Unrecovered billing failure and expired access; monitor active retry and grace separately | Grace period, payment update messaging, server entitlement handling |
 | Win-back | Lapsed subscriber cohorts | New value, targeted offer, direct link/email/push where eligible |
 
 ## Trial strategy
@@ -84,9 +89,9 @@ Cancellation flow ideas:
 
 ## Billing recovery and grace period
 
-For Apple auto-renewable subscriptions, Billing Grace Period is configured per app in App Store Connect, not per product. Current Apple options include 3, 16, or 28 days, with weekly subscriptions capped by subscription length rules. Verify the current App Store Connect settings before recommending a change.
+For Apple auto-renewable subscriptions, Billing Grace Period is configured per app in App Store Connect, not per product. Apple offers 3, 16 or 28 days. For weekly subscriptions the corresponding effective durations are 3, 6 and 6 days. Check the eligible renewal types (all renewals or paid-to-paid only) and deployment environment before estimating the affected cohort.
 
-The app/server must handle renewal states correctly so subscribers retain access when they are entitled during grace period or billing retry.
+Use the entitlement state and expiry reported by the store. Record separately a failed charge, retained access during grace, loss of access and a later recovery. For example, if eight of 20 distinct failed renewals recover within the same follow-up window, recovery is 40%. Count each renewal opportunity once across retries and label immature windows separately.
 
 ## Win-back
 
@@ -108,7 +113,7 @@ Period:
 Markets:
 
 ## Lifecycle metrics
-| Stage | Metric | Current | Concern | Next action |
+| Stage | Metric and eligible cohort | Observation window | Value | Next action |
 |---|---|---:|---|---|
 
 ## Diagnosis
@@ -133,7 +138,7 @@ Evidence:
 - Win-back segment:
 - Offer/message:
 
-## App Store configuration follow-up
+## Store configuration follow-up
 - `in-app-subscriptions`:
 - `pricing-availability`:
 - MCP/API availability:
@@ -149,5 +154,6 @@ Evidence:
 
 ## References
 
+- [Google Play subscription lifecycle](https://developer.android.com/google/play/billing/lifecycle/subscriptions)
 - Apple Billing Grace Period: `https://developer.apple.com/help/app-store-connect/manage-subscriptions/enable-billing-grace-period-for-auto-renewable-subscriptions/`
 - Apple win-back offers: `https://developer.apple.com/documentation/storekit/supporting-win-back-offers-in-your-app`

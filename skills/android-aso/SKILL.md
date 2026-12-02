@@ -1,155 +1,40 @@
 ---
 name: android-aso
-description: "Use when the user wants Google Play Store or Android ASO: Play listing title, short description, full description, keyword strategy, feature graphic, screenshots, ratings/reviews, Play Store Experiments, localization, or Google Play-specific metadata via ASO.dev."
+description: "Audit or improve an Android app's Google Play listing, search relevance, localized copy, feature graphic, screenshots and review-driven conversion using Play evidence and ASO.dev Console MCP."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
-# Android ASO
+# Google Play ASO
 
-Use this for Google Play Store optimization. Google Play differs from iOS: full descriptions are indexed, there is no hidden keyword field, and store listing experiments are native in Play Console.
+Identify the package, target country and Play language, listing (main or custom), and the outcome the user wants. A language can serve several markets. A country can have several language audiences.
 
-## MCP workflow
+## Collect evidence for the question
 
-1. Use `app-store-connect-mcp`.
-2. Read current Play metadata with `get_google_editor_data`.
-3. Read project context when positioning, audience, category, or monetization matters.
-4. Draft Google-specific metadata and creative recommendations.
-5. Validate with `validate_ai_companion_data` target `googleMetadata`.
-6. If asked to apply, fill with `bulk_fill_google`.
+| Question | Source and scope |
+|---|---|
+| What copy is in our editor? | Console MCP `get_google_editor_data`. Match the returned package and locale. The Google metadata editor reads the main listing. For a named custom listing, get its text and targeting from Play Console. |
+| Do the images deliver on the promise? | `get_google_media_data` reports the media screen’s selected listing ID, locales, graphic types and pending changes. Match the returned ID to the requested listing. Inspect the actual feature graphic and screenshot sequence if supplied. |
+| What do search visitors expect? | The app's Play Console store performance/acquisition report or a user export. Keep country, language, acquisition source, reporting window, search term if exposed, and the metric family. Current listing reports show user impressions, clicks and CTR. Older reports can show store listing visitors and acquisitions. Record missing or grouped terms. |
+| Which problems affect conversion? | `get_google_reviews_data` for recurring issues or vocabulary. Keep rating, language, app version and sample size where available. Reviews are customer input and cannot establish search volume. |
+| How do competitors describe this intent? | Compare public Play listings in the same market and language. Record the date and the observed text or screenshot. Keep competitor promises out of the draft unless the user's product also delivers them. |
 
-## Google Play vs iOS
+ASO.dev Data MCP's keyword rankings, movers and popularity tools use iOS App Store data. For a Play-only task, use Play evidence. With limited evidence, label a candidate as a hypothesis and explain which Play report would test it. An iOS popularity score cannot stand in for an Android metric.
 
-| Factor | Google Play | Apple App Store |
-|---|---|---|
-| Indexed fields | Title, short description, full description | Title, subtitle, keyword field |
-| Hidden keyword field | No | Yes |
-| Full description | Indexed and conversion | Conversion-focused |
-| Experiments | Store Listing Experiments | PPO |
-| Feature graphic | Important Play creative asset | Not used |
-| Ratings | Long-running listing signal | App Store rating/review signal |
+## Turn evidence into listing copy
 
-## Field limits
+- **Title, 30 characters.** Use the real brand and a distinguishing descriptor where it helps the reader identify the app. Keep promotional claims, ranking claims and unrelated keywords out of the title.
+- **Short description, 80 characters.** Name a concrete user benefit that adds to the title. Check that the graphic and first screenshot demonstrate it.
+- **Full description, 4,000 characters.** Start with the problem and outcome. Use natural local vocabulary for supported workflows, then explain important requirements, availability or purchase conditions. Google Play has no hidden keyword field. Keyword density and repetition quotas are poor drafting targets.
+- **Creative and localization.** Give each screenshot a purpose and an actual UI state. Check caption fit and UI language on devices in scope. Make the feature graphic and localized text express the same promise. Review price, currency, availability and feature claims against that market's product.
+- **Reviews.** Separate listing misunderstandings from product defects. Change copy if it creates the wrong expectation and send product defects to the product team. For in-app review prompts, let users gain experience with the app first and avoid incentives or screening them by sentiment.
 
-| Field | Limit | Role |
-|---|---:|---|
-| Title | 30 | Highest keyword + conversion weight |
-| Short description | 80 | Search result copy and indexed relevance |
-| Full description | 4000 | Indexed relevance + conversion |
+## Validate and deliver
 
-## Metadata strategy
+For a rewrite, give a locale-by-field before/after diff, character counts, the supporting observation for each material change, and one measurable follow-up. Compare CTR from impressions and the relevant click type, or acquisition conversion from visitors and acquisitions when using legacy data. Keep the same metric family, country, traffic source, listing and window on both sides. Install clicks are a different event from completed acquisitions. With a zero denominator, leave the calculated rate undefined. A before/after comparison can be affected by campaigns or release timing.
 
-### Title
+Validate the merged candidate using `validate_ai_companion_data` with target `googleMetadata`. For a requested change to the main listing, use `bulk_fill_google` with exact locales, changed fields and `confirmApply: true`. Read the editor again. The user saves the draft and handles any required review in ASO.dev. If MCP is unavailable, deliver paste-ready copy.
 
-- Use brand plus one strong keyword/descriptor when natural.
-- Do not keyword-stuff or make unverifiable "best" claims.
-- Keep readable in search results.
+For a Play custom listing, deliver copy against the named Play Console listing and its targeting. Enter custom text and experiment variants in Play Console. For a controlled test, supply the hypothesis, control, variant, eligible traffic, target metric shown by the current Play Console experiment and decision rule. The optional `google-play-listing-experiments` skill expands both workflows. Configure targets and launch experiments in Play Console.
 
-### Short description
-
-- Use one compelling sentence.
-- Include 1-3 high-priority terms naturally.
-- Do not simply repeat the title.
-- Make the value clear without tapping through.
-
-### Full description
-
-Recommended structure:
-
-1. Hook paragraph with core value and primary keyword early; the first ~250 characters should work before expansion.
-2. Benefit-led feature bullets.
-3. Trust/proof only if real.
-4. How it works or use cases.
-5. CTA.
-6. Natural keyword variants and long-tail terms.
-
-Keyword guidance:
-
-- Use exact match, variants, and synonyms naturally.
-- Long-tail phrases can work because full description is indexed.
-- Do not create a visible keyword dump.
-- If keyword data is missing, use `keyword-coverage` before final copy.
-
-## Creative strategy
-
-- Feature graphic: communicate the core use case quickly; avoid tiny text; keep it aligned with title and short description.
-- Screenshots: at least 2 are required; first 2-3 should explain value, proof, and key workflow.
-- Use `screenshot-brief` for screenshot copy and creative direction.
-- Keep Play screenshots and feature graphic consistent with metadata claims.
-
-## Ratings and reviews
-
-- Low ratings hurt conversion and may affect visibility.
-- Use `reviews-ratings` for review analysis and replies.
-- Prompt users after positive value moments, not on cold start or after errors.
-- Do not incentivize ratings.
-
-## Play Store Experiments
-
-Use Play Console experiments for:
-
-- icon
-- feature graphic
-- screenshots
-- short description
-- full description
-
-Test one primary hypothesis at a time. Keep locale, traffic source, and seasonality in mind when interpreting results.
-
-## Localization
-
-Google Play indexes listing text per language. Do not auto-translate keywords. Use `localization-cross-localization` for market choice and local keyword adaptation.
-
-## Output
-
-```md
-# Google Play ASO Plan
-
-App:
-Package:
-Country:
-Locale:
-Category:
-Target keywords:
-
-## Audit
-| Area | Score | Issue | Fix |
-|---|---:|---|---|
-
-## Listing draft
-### Title
-`...`
-Characters:
-
-### Short description
-`...`
-Characters:
-
-### Full description
-...
-Characters:
-
-## Keyword coverage
-| Keyword | Title | Short description | Full description | Notes |
-|---|---|---|---|---|
-
-## Creative recommendations
-- Feature graphic:
-- Screenshot sequence:
-- Experiment idea:
-
-## Validation
-- Character limits:
-- Keyword stuffing avoided:
-- Unsupported claims removed:
-- Localization checked:
-- MCP validation:
-- Ready for `bulk_fill_google`:
-```
-
-## Rules
-
-- Do not invent Play Console data, rankings, install volume, ratings, or experiment results.
-- Do not use iOS-only keyword-field logic for Google Play.
-- Do not recommend review incentives or deceptive rating prompts.
-- Keep full description readable; indexed does not mean stuffed.
+[Google Play store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en) · [Play Console metrics and dimensions](https://support.google.com/googleplay/android-developer/answer/9859173?hl=en) · [Google Play in-app reviews](https://developer.android.com/guide/playcore/in-app-review)

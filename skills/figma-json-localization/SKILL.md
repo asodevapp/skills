@@ -1,8 +1,8 @@
 ---
 name: figma-json-localization
-description: "Use when the user wants to localize a Figma or ASO.dev screenshot JSON file into all App Store Connect localizations, translate screenshot/UI text keys, use description/context fields, respect length limits, preserve JSON structure, and keep all system/template tags such as asodev{...}, {placeholder}, {{token}}, or <tag> unchanged."
+description: "Localize Figma or ASO.dev screenshot JSON for specified App Store and Google Play locales while preserving its schema, template tags, length limits and layout constraints."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # Figma JSON Localization
@@ -11,18 +11,11 @@ Localize Figma/ASO.dev screenshot JSON while preserving structure, keys, IDs, pl
 
 ## Locale target
 
-Default target is all current App Store Connect localizations supported by ASO.dev. Use these ASO.dev-style locale codes unless the JSON already uses another code format:
+Use the target store, locales and identifier format requested by the user or declared in the export. For an “all locales” request, check which store inventory the user means and whether it is the app’s enabled locales or the store’s full supported set. Console MCP's `get_editor_data` (Apple) or `get_google_editor_data` (Play) can ground an owned app's current locales. A supplied export is enough to translate an offline file.
 
-```text
-AR_SA,BN,CA,HR,CS,DA,NL_NL,EN_GB,EN_CA,EN_US,EN_AU,FI,FR_CA,FR_FR,DE_DE,EL,GU,HE,HI,HU,ID,IT,JA,KN,KO,MS,ML,MR,NO,OR,PL,PT_BR,PT_PT,PA,RO,RU,ZH_HANS,SK,SL,ES_ES,ES_MX,SV,TA,TE,TH,ZH_HANT,TR,UK,UR,VI
-```
+Map store language codes to the file's existing keys explicitly. For example an Apple-oriented template may store `ZH_HANS` for `zh-Hans`, while a Google Play listing uses `zh-CN` for Simplified Chinese. Preserve the destination schema and keep distinct regional variants when present. If both stores share a creative, check the UI shown and copy separately for each.
 
-If the user asks for Apple API shortcodes, convert only the code format, for example `EN_US` -> `en-US`, `ZH_HANS` -> `zh-Hans`, `PT_BR` -> `pt-BR`.
-
-When exact locale support matters, verify against current Apple/ASO.dev docs:
-
-- `https://developer.apple.com/news/?id=97t4mt64`
-- `https://aso.dev/app-store-connect/app-store-localizations/`
+[App Store localizations](https://aso.dev/app-store-connect/app-store-localizations/) · [Google Play translation languages](https://support.google.com/googleplay/android-developer/answer/9844778)
 
 ## Workflow
 
@@ -32,13 +25,13 @@ When exact locale support matters, verify against current Apple/ASO.dev docs:
    - key-rooted: `{ "headline_1": { "EN_US": "..." } }`
    - flat source JSON: `{ "headline_1": "..." }`
    - array/layer JSON: objects with text fields such as `text`, `value`, `characters`, `label`, `headline`.
-3. Identify the source locale. Prefer `EN_US`, then `EN_GB`, then the first complete locale; ask only if ambiguous.
+3. Identify the source locale. Use the source specified by the user or the export. Infer it only when one source is unambiguous.
 4. Decide which string values are translatable. Usually translate visible screenshot copy, UI labels, CTAs, feature text, and short descriptions.
 5. Read sibling context fields before translating, especially `description`, `context`, `notes`, `comment`, `meaning`, and `usage`.
 6. Read sibling length fields before translating, especially `maxLength`, `maxChars`, `charLimit`, `limit`, `minLength`, `maxLines`, `lineLimit`, and nested `constraints`.
 7. Do not translate JSON object keys, IDs, layer IDs, frame names, asset names, file paths, URLs, color values, numbers, booleans, or nulls unless the user explicitly says they are visible copy.
 8. Generate missing target locales and preserve existing completed locales unless the user asks to overwrite them.
-9. Return valid JSON with the same schema and stable ordering.
+9. Return valid JSON with the same schema and stable ordering. For a flat export without locale slots, return one same-schema file per target locale.
 
 ## Context and limits
 
@@ -51,53 +44,27 @@ If a translatable node has a length constraint:
 - Treat the explicit JSON limit as authoritative.
 - Produce translations that fit the limit; prefer concise transcreation over literal wording.
 - If a locale cannot fit naturally, provide the best fitting version and flag it for native review.
-- Count visible text after removing protected technical tags unless the JSON explicitly defines a raw-string limit.
+- Check the unit the export declares (for example UTF-16 units or graphemes). For layout limits, evaluate visible strings after substituting realistic values, including long names and counts. Mark unknown widths and unrendered wrapping as unverified.
 - Preserve line breaks if they affect Figma layout, and honor `maxLines` or `lineLimit` when present.
 
 ## Protected tokens
 
-Never change any tag or placeholder. Treat tags as protected technical markup, not translatable copy.
+Identify the message format from its schema or examples before processing braces.
 
-Always preserve these byte-for-byte:
-
-```text
-asodev{anything inside}
-name{anything inside}
-{placeholder}
-{{token}}
-${token}
-<tag>
-</tag>
-<tag attr="value">
-<br/>
-```
-
-Before translating any string:
-
-1. Extract protected substrings first, including system tags, HTML/XML-like tags, ICU variables, template tokens, and ASO.dev tags.
-2. Replace each with a temporary token.
-3. Translate the remaining text.
-4. Restore each original protected substring byte-for-byte.
-
-Also preserve:
-
-- ASO.dev/system tags: `asodev{...}` and any other `tagName{...}` pattern
-- ICU placeholders: `{count}`, `{name}`, `{value, plural, ...}`
-- printf/template placeholders: `%@`, `%s`, `%d`, `${name}`, `{{name}}`
-- HTML/XML-like tags: `<b>`, `</b>`, `<br/>`, `<span class="...">`
-- line breaks and intentional spacing
-- emoji, trademark symbols, product names, and brand names unless the user asks to localize them
+- Preserve opaque ASO.dev tags such as `asodev{...}`, declared custom tags, template variables (`{{name}}`, `${name}`), HTML attributes and tag nesting. Preserve the identities of positional arguments. Keep the argument sequence of unnumbered printf placeholders such as `%s` and `%d`.
+- For ICU MessageFormat, parse the message and translate visible text inside each `plural`, `selectordinal` and `select` branch. Preserve argument names, explicit selectors, offsets, quoting, nested arguments, the meaning of `#` and the required `other` branch. Adapt plural categories to the target language. For example, German translations of `{n, plural, one {# file} other {# files}}` need both `Datei` and `Dateien`. [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/)
+- For schema-defined opaque tokens, mask and restore each token byte-for-byte. Allow named arguments and intact markup spans to move when grammar requires it. Retain intentional line breaks, brand spelling and significant whitespace.
 
 ## Translation rules
 
 - Translate intent, not word-for-word text.
 - Keep screenshot copy short enough for the same text boxes.
 - Use context-only `description` fields to understand tone, screen, audience, and product meaning.
-- Prefer native App Store marketing style over literal UI translation.
+- Use the local store’s terminology for marketing copy and the actual translated UI wording for labels shown in the screenshot.
 - Keep CTA verbs natural for each language.
 - Preserve capitalization patterns only when they are part of the brand or design.
 - For languages with longer text, produce concise alternatives rather than overflowing.
-- Mark locales needing native review, especially Arabic, Hebrew, Japanese, Korean, Chinese, Thai, Indic languages, and right-to-left layouts.
+- Flag terms with uncertain meaning or unverified UI wording. Check layout risks such as RTL text with embedded LTR values and scripts that wrap without spaces.
 
 ## QA
 
@@ -106,8 +73,8 @@ Check before returning:
 - JSON parses.
 - Every target locale exists.
 - No tag or placeholder changed, removed, duplicated incorrectly, or translated.
-- All placeholders have identical names/counts before and after translation.
-- Every translated value fits its explicit character and line limits.
+- Parse translated ICU again and exercise representative counts and each select branch. Check variable identity and opaque tokens along each reachable branch, including any target-specific plural branches.
+- Verify declared string limits, and distinguish measured wrapping from estimates if frames or fonts are unavailable.
 - Existing non-target fields are unchanged.
 - Empty source strings remain empty unless the user asks to fill them.
 - RTL locales are flagged for layout review.
@@ -142,7 +109,7 @@ Schema:
 
 ## Rules
 
-- Do not translate, normalize, reorder, or rewrite tags or placeholders.
+- Preserve token spelling and semantics. Keep even unrecognized technical fields intact.
 - Do not change JSON keys unless the user explicitly asks for a schema migration.
 - Do not drop unknown fields.
 - Do not overwrite existing localized values unless requested.

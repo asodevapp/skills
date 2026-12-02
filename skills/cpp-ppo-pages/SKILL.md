@@ -2,7 +2,7 @@
 name: cpp-ppo-pages
 description: "Use when the user wants App Store Custom Product Pages, Product Page Optimization, A/B testing, conversion rate optimization, product page variants, screenshot/icon/app preview tests, campaign pages, keyword/ad alignment, or CPP/PPO drafts in ASO.dev."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # CPP, PPO, and Store Listing Tests
@@ -11,16 +11,16 @@ Use this for App Store Custom Product Pages, Product Page Optimization tests, pr
 
 ## MCP workflow
 
-1. Use `app-store-connect-mcp`.
-2. CPP/PPO tools are planned later. If a CPP/PPO tool exists, read the current page/test before editing.
-3. If no CPP/PPO MCP tool exists in the active localhost server, produce a save-ready plan and clearly say live fill is not available yet.
-4. Never overwrite default product page metadata while editing a CPP/PPO draft unless the user explicitly asks.
+1. Establish whether the request is for a targeted CPP or a randomized PPO treatment, then capture the app, existing page or test, locale, device, baseline and traffic source. For research, ASO.dev Data MCP can supply iOS ranks and popularity by storefront. It cannot identify the winning treatment.
+2. For media already in Apple's library, inspect `get_asset_library_data` and `get_asset_library_asset_details` via ASO.dev Console MCP. For an authorized placement, call `add_asset_library_assets_to_pages` with `confirmApply: true`, the exact `customProductPageId` or `treatmentId`, `assetIds` and explicit `locales`. Supply `customProductPageVersionId` for a CPP with multiple versions and `places` for a specific placement type or group. Defaults cover every page locale and the first compatible placement. Match the returned `page` and inspect `queued` and `dropped` per asset and locale before reporting staged edits. They remain in that page's screenshot editor until saved.
+3. The current catalog exposes asset placement on existing pages. For creating a page, writing promotional copy, assigning CPP keywords, configuring traffic or launching a test, prepare the needed values for App Store Connect unless the connected build explicitly exposes that operation. Keep these actions off the default listing editor.
+4. Use App Analytics test results or an export for treatment impressions, conversion, confidence and the comparison baseline. Record dates, eligibility and concurrent campaigns. A cross-page conversion difference between independently targeted campaigns cannot establish causal lift.
 
 ## Decide the object
 
 - PPO: native App Store A/B test against the default product page.
 - CPP: targeted product page for a campaign, ad group, audience, keyword cluster, country, creator/partner link, or seasonal moment.
-- Google Play Store Listing Experiment: use `android-aso` for Play-specific experiments.
+- Google Play Store Listing Experiment: use the available `google-play-listing-experiments` skill or design a Play Console test using its own audience, control and metrics.
 
 ## Apple PPO facts
 
@@ -35,10 +35,19 @@ Use this for App Store Custom Product Pages, Product Page Optimization tests, pr
 ## Apple CPP facts
 
 - Up to 70 custom product pages per app.
-- Each page can vary screenshots, app previews, promotional text, and keywords.
+- Each page can customize screenshots, app previews and promotional text. Assign eligible keywords to the CPP for discovery and keep each combination unique to one page.
 - CPPs are targeted pages with unique URLs; they are not randomized A/B tests.
 - CPPs can be used in Apple Ads and can appear in relevant search results when configured with keywords.
-- CPP metadata must be approved before it is visible.
+- CPP metadata must be approved before it is visible. A page's optional deep link opens its in-app destination on iOS/iPadOS 18 or later after approval. App Analytics begins showing page metrics after five first-time downloads. Mark a below-threshold result as unavailable. [Apple CPP configuration and metrics](https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions/)
+
+## Connect a search results ad group to its page
+
+1. Map a real user query or keyword theme to the ad group, storefront, device and supported product feature. Give the proposed page ID or name, primary screenshot, supporting UI and optional deep-link destination. Preview the assets for the intended device and language.
+2. In App Store Connect, check that the custom product page is approved, visible and localized. Keywords for **organic** CPP discovery come from the latest approved app version and are selected for each localization. The advertiser selects the CPP for the ad variation in **Apple Ads**. A paid keyword by itself does not assign the page to organic searches. [App Store Connect CPP configuration](https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions/)
+3. Check which custom ad is active before proposing a switch. A search results ad group can run one active custom ad at a time. Activating another pauses the previous one. The default ad can still serve on ineligible devices or when the custom ad is on hold. Record ad and page IDs plus status and dates when comparing results. [Apple Ads ad variations](https://ads.apple.com/app-store/help/ads/0078-manage-ad-variations)
+4. Report ad-level impressions, taps and attributed downloads from the Apple Ads export and page-level outcomes from App Store Connect. Other sources can visit the same CPP. If TTR rises but tap-through conversion falls, inspect whether the creative promises the same experience users find on the page. If only one group is available, preplan comparable time blocks and keep bidding, query mix and targeting as stable as possible. Report sequential results as observational. A causal lift claim needs a credible control.
+
+For an invoice app, a “scan receipts” ad group could open a CPP whose first screenshot shows the actual capture flow. A “send invoices” group could open a page showing a finished invoice. Give each proposed page its own asset list and success measure. Activation takes place in the Apple Ads account after the advertiser selects the page.
 
 ## Test design framework
 
@@ -152,4 +161,4 @@ If we ..., then ..., because ...
 - Do not invent performance metrics, audience data, or Search Ads results.
 - For PPO, define the baseline and success metric before writing fields.
 - For CPP, do not call it an A/B test unless traffic is externally randomized and measured.
-- For Play Store experiments, use `android-aso`.
+[Apple custom product pages](https://developer.apple.com/app-store/custom-product-pages/) · [Apple product page optimization](https://developer.apple.com/app-store/product-page-optimization/)

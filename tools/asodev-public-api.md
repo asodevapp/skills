@@ -1,53 +1,25 @@
-# ASO.dev Public API Reference
+# ASO.dev Developer API and Data MCP
 
-This file maps ASO.dev public API surfaces for agents. It is intentionally separate from `tools/aso-dev-local-mcp.md`.
+| Interface | Address | Use |
+|---|---|---|
+| Developer API | [OpenAPI contract](https://developer.aso.dev/openapi/developer-v1.json) · [REST documentation](https://developer.aso.dev/docs/) | Scripts, scheduled reports and product integrations. Resolve each operation ID to its method, path and schema here. |
+| ASO.dev Data MCP | `https://mcp.aso.dev/mcp` · [Client setup and credit rules](https://aso.dev/tools/mcp/) | Remote connector for ad hoc App Store market data and tracked keywords. Inspect the connected tool catalog. The two REST connection tests are outside this catalog. |
+| ASO.dev Console MCP | [Desktop setup and tool catalog](https://aso.dev/metadata/mcp-server/) | Selected project’s App Store Connect and Google Play data, draft editing and supported store operations. The app supplies the local connection details. |
 
-## Canonical Live Docs
+The Developer API replaces the retired Partners API for external integrations. REST clients authenticate with `X-API-Key`. Data MCP supports OAuth for interactive sign-in and `X-API-Key` for key-based clients. REST and Data MCP use the same Developer API credits. Use the tools or REST methods corresponding to the requested task. Do not derive REST paths from MCP names.
 
-Use the live OpenAPI JSON as the source of truth before describing or calling API endpoints:
+## Worked REST request
 
-| Surface | Docs UI | OpenAPI JSON | Purpose |
-|---|---|---|---|
-| Developer API | `https://developer.aso.dev/docs/` | `https://developer.aso.dev/openapi/developer-v1.json` | Developer-facing ASO.dev integrations. |
-| Partners API | `https://partners.aso.dev/docs/` | `https://partners.aso.dev/openapi/partners-v1.json` | Partner-facing integrations and partner API keys. |
+For a nightly US iPhone report, estimate the cost of comparing yesterday’s ranks with those seven days earlier. Replace the app ID placeholder with the app’s numeric Apple ID. Inject the API key from the environment. Avoid verbose HTTP logging that records request headers.
 
-The Scalar docs pages reference relative `openapi/*.json` sources, but the currently working absolute JSON URLs are rooted at `/openapi/...`.
+```bash
+curl --fail-with-body --silent --show-error \
+  --header "X-API-Key: ${ASO_DEV_API_KEY}" \
+  --header 'Content-Type: application/json' \
+  --data '{"app_id":"<APP_STORE_ID>","country":"US","platform":"ios","direction":"falling","period_days":7,"limit":10}' \
+  'https://developer.aso.dev/v1/apps/keywords/rankings/movers?dry_run=true'
+```
 
-## Current State
+After the estimate fits the budget, repeat without the dry-run query for observations. Store `meta.request_id`, `meta.usage.credits_charged` and the boundaries in `comparison.date_from` / `date_to`. Summarize the returned declines and `summary.matched_keywords` before the limit. If either boundary lacks a rank, that term cannot appear in this delta report; query its daily history separately.
 
-Checked on 2026-05-02: the public OpenAPI contracts are still sparse and appear to be early/smoke-test surfaces. They are expected to expand.
-
-Do not turn the current minimal endpoints into broad skill behavior. Re-check the live OpenAPI whenever a user asks about the API.
-
-## Auth and Headers
-
-- Public APIs use `X-API-Key` according to the OpenAPI `ApiKeyAuth` scheme.
-- Some endpoints accept optional `X-Request-ID` for client-side traceability.
-- Never store API keys in skill files, project context, README examples, or committed config.
-
-## Known Surfaces From Current OpenAPI
-
-Developer API currently exposes only smoke/test paths:
-
-- `GET /v1/auth/test`
-- `GET /v1/developer/test`
-
-Partners API currently exposes:
-
-- `GET /v1/auth/test`
-- `GET /v1/partners/test`
-- `GET /v1/dictionaries/countries`
-- `POST /v1/keywords/rankings/live`
-
-Treat this list as a snapshot, not a stable contract.
-
-## Relationship to Local MCP
-
-Public APIs are external product APIs. Local MCP is a localhost AI Companion surface for active ASO.dev editor reads and draft fills.
-
-Do not infer API paths, auth, payloads, permissions, or semantics from MCP tool names. Do not infer MCP tool availability from public API docs.
-
-Use:
-
-- `app-store-connect-mcp` for local editor workflows and draft fills.
-- `asodev-public-api` for Developer API and Partners API integrations.
+Keyword operations use iOS storefront data. A Google Play package returned by project inventory can be used to identify the selected app in Console MCP. Play search reports, listing experiment outcomes, and campaign performance need the appropriate first-party reports.
