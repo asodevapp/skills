@@ -42,11 +42,11 @@ These skills use the common `SKILL.md` Agent Skills format. Install by copying t
 User/global install:
 
 ```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/* "${CODEX_HOME:-$HOME/.codex}/skills/"
+mkdir -p ~/.codex/skills
+cp -R skills/* ~/.codex/skills/
 ```
 
-Restart Codex after copying if the session is already running.
+If you set `CODEX_HOME`, copy the folders into its `skills` folder instead. Restart Codex after copying if the session is already running.
 
 ### Claude Code
 
@@ -56,6 +56,12 @@ Install from the GitHub marketplace:
 claude
 > /plugin marketplace add asodevapp/skills
 > /plugin install asodev-skills@asodev-skills
+```
+
+On Claude Code 2.1.275 or later, one command does both:
+
+```text
+/plugin install asodev-skills --marketplace asodevapp/skills
 ```
 
 The plugin also connects ASO.dev Data MCP (`aso-dev-api`, `https://mcp.aso.dev/mcp`): App Store keyword ranks, search results, popularity, charts and stored reviews from the ASO.dev Developer API. Run `/mcp`, select `plugin:asodev-skills:aso-dev-api` and choose **Authenticate** to sign in with your ASO.dev account, then ask “Show my ASO.dev API credit balance.” (a free call). Data MCP calls spend API credits; the plugin does not buy credits. Privacy: https://aso.dev/privacy/
@@ -75,8 +81,8 @@ To submit the plugin to the Anthropic plugin directory, use the developer portal
 Personal skills, available across projects:
 
 ```bash
-mkdir -p "$HOME/.claude/skills"
-cp -R skills/* "$HOME/.claude/skills/"
+mkdir -p ~/.claude/skills
+cp -R skills/* ~/.claude/skills/
 ```
 
 Project skills, checked into a repository:
@@ -102,8 +108,8 @@ cp -R skills/* .cursor/skills/
 User/global skills, when supported by your Cursor build:
 
 ```bash
-mkdir -p "$HOME/.cursor/skills"
-cp -R skills/* "$HOME/.cursor/skills/"
+mkdir -p ~/.cursor/skills
+cp -R skills/* ~/.cursor/skills/
 ```
 
 Reload the Cursor window or restart Cursor. If a global install is not discovered, use the project-level `.cursor/skills/` path.
@@ -113,8 +119,8 @@ Reload the Cursor window or restart Cursor. If a global install is not discovere
 Current community convention for global Antigravity skills:
 
 ```bash
-mkdir -p "$HOME/.gemini/antigravity/skills"
-cp -R skills/* "$HOME/.gemini/antigravity/skills/"
+mkdir -p ~/.gemini/antigravity/skills
+cp -R skills/* ~/.gemini/antigravity/skills/
 ```
 
 Then restart Antigravity or reload the workspace. If your Antigravity build exposes a different skills directory in settings, use that directory instead.
@@ -138,34 +144,13 @@ More scenario prompts are in [`EXAMPLES.md`](EXAMPLES.md).
 
 ## Validate
 
-Run:
-
-```bash
-./validate-skills.sh
-```
-
-For the Claude Code plugin marketplace manifest, you can also run:
+Run Claude Code's validator from the repository root:
 
 ```bash
 claude plugin validate .
 ```
 
-The validator checks:
-
-- every skill folder has `SKILL.md`
-- YAML frontmatter parses correctly
-- `name` and `description` exist
-- `name` matches the folder name
-- skill names use Codex-friendly lowercase hyphen format
-- `marketplace.json` parses and points to a plugin source
-- `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` parse using Claude Code's default `skills/` discovery
-- repository tool references in `tools/` exist and are non-empty
-
-Expected output:
-
-```text
-All skills look valid.
-```
+It checks the plugin and marketplace manifests, `.mcp.json`, and every `skills/<name>/SKILL.md`: the folder holds `SKILL.md`, the YAML frontmatter parses, and `name` and `description` are present. Keep skill names in lowercase letters, digits, and hyphens, matching the folder name, and keep `marketplace.json` identical to `.claude-plugin/marketplace.json`.
 
 ## Skills
 

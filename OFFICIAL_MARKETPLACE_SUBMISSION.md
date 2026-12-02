@@ -131,6 +131,5 @@ GitHub marketplace install after publishing:
 Run before submission:
 
 ```bash
-./validate-skills.sh
 claude plugin validate .
 ```

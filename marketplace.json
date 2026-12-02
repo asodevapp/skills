@@ -7,8 +7,7 @@
   "version": "1.1.0",
   "metadata": {
     "description": "ASO.dev Agent Skills for App Store Optimization, App Store Connect workflows, Google Play ASO, ASO audits, keyword research, competitor analysis, analytics, Apple Ads intelligence, metadata, Figma JSON localization, reviews, In-App Events, featuring nominations, localization, monetization, subscriptions, pricing, AI Companion MCP integration, and ASO.dev public API workflows.",
-    "version": "1.1.0",
-    "repository": "https://github.com/asodevapp/skills"
+    "version": "1.1.0"
   },
   "plugins": [
     {
