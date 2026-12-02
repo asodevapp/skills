@@ -1,25 +1,27 @@
 ---
 name: in-app-subscriptions
-description: "Use for App Store auto-renewable subscriptions and subscription groups: product names, descriptions, trial/offer wording, localization, pricing/availability notes, validation, and ASO.dev local MCP fill when that surface is available."
+description: "Prepare Apple subscription group and product localizations or Google Play subscription titles, descriptions and benefits. Check supporting plans and offers before editing."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # In-App Subscriptions
 
-Use this skill for auto-renewable subscriptions, subscription groups, trials, intro offers, promotional offers, win-back offers, and plan metadata.
+Use this skill for Apple auto-renewable subscriptions and Google Play subscription products, including localized copy, billing plans and offer wording.
 
 ## MCP workflow
 
-1. Use `app-store-connect-mcp`.
-2. Read the subscription group and subscription products before editing.
-3. Preserve product IDs, group IDs, duration, level, price, territories, trial/offer configuration, and review status unless explicitly asked to change them.
-4. Validate draft data before fill/update.
-5. Subscription localization tools are planned. If subscription tools are not exposed by the active MCP yet, produce a save-ready diff and say live fill is unavailable in the current MCP surface.
+1. Identify the store, product ID, target locales and requested operation (copy, pricing, or offer configuration). Separate the product's recurring benefit from the price and eligibility of one specific plan.
+2. **Apple.** Console MCP `get_apple_subscriptions_data` reads groups, products, localizations and any reported unsaved edits. Use `get_apple_subscription_pricing` and `get_apple_subscription_offers` for configured regional terms. For an approved text diff, `fill_apple_subscription_localizations` stages localized fields in the open Subscriptions editor with `confirmApply: true`. Use `subscriptions[id or productId].localizations[locale]` for name and description (Console limits 35 and 55 characters) or `groups[groupId].localizations[locale].name` for a group display name (2–75 characters). For storefront copy, use Apple’s published IAP limits of 2–30 characters for the name and up to 45 for the description. Apple asks for the duration in a promoted subscription’s display name. A 35-character name can pass the Console check but exceeds Apple’s published limit. [Apple IAP fields](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/) · [Promoting IAPs](https://developer.apple.com/app-store/promoting-in-app-purchases/)
 
-## Required snapshot
+   The group’s custom app name is read-only. Include a name for any new locale, and correct invalid fields before retrying the whole batch. Review the staged diff before Save.
+3. **Google Play.** Read subscription-level titles, descriptions and ordered benefits via `get_google_subscription_details`. Separately read the base plan, regional availability and offer phases via `get_google_pricing_data`. The same product copy can appear with multiple base plans. Avoid presenting a single trial or billing period as universal.
+4. **Play listing edits write directly to Google Play.** When asked to draft or translate, return the diff only. Apply an explicitly approved diff with `update_google_subscription_listings` and `confirmApply: true`. Scope the payload by product ID, then locale and changed fields. Use `data[productId][locale]` with a nonblank title for any new locale. The Console limits are 55 characters for the title, 80 for the description and four ordered benefits of up to 40 characters each. Omit untouched fields. Sending a benefits list replaces it, including an empty list to clear it. Inspect `verification` and re-read any `pendingProductIds` or interrupted writes before retrying.
+5. Use supplied catalog/offer exports when a connection is unavailable. Price and offer actions have separate permissions and effects (see `pricing-availability`). Data MCP does not return subscriber-level records.
 
-- Subscription group ID/name/display name
+## Snapshot for the requested change
+
+- Apple group ID and display name, or Google Play package, base plan ID and offer ID if applicable
 - Product ID
 - Reference name
 - Duration
@@ -27,22 +29,22 @@ Use this skill for auto-renewable subscriptions, subscription groups, trials, in
 - Price and territories
 - Free trial, intro offer, promo offer, win-back offer
 - Upgrade/downgrade relationship
-- Review screenshot/image
+- Apple review screenshot or other required assets
 - Status
 
 ## ASO.dev subscription workflow
 
 When ASO.dev subscription data or docs are relevant, account for:
 
-- Automatic localization of subscription descriptions, terms, and plan copy across supported languages.
+- Localized group and product copy. Verify the subscription’s actual terms against the store configuration independently of the translation.
 - Subscription group and product relationship, including upgrade/downgrade levels.
 - Terms, payment frequency, trial, intro offer, promo offer, and win-back offer wording.
 - Transition to the price editor for country-level pricing and purchasing-power adjustments.
-- Draft/local changes versus saved or submitted App Store Connect changes.
+- Save, submission and approval are separate states. Apple requires a new app version for the first auto-renewable subscription and at least one subscription with a new group. [Apple submission rules](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)
 
 ## Copy rules
 
-- Make recurring access clear.
+- Ground renewal and cancellation wording in the actual plan. On Play, prepaid access expires unless topped up, while an installment plan carries a payment commitment. If the same subscription has prepaid and auto-renewing base plans, keep shared listing copy focused on the entitlement and put plan-specific renewal or trial wording on the matching offer. [Google Play subscription plans](https://support.google.com/googleplay/android-developer/answer/12154973)
 - Never call a subscription “lifetime”.
 - Do not say “free” without trial/renewal context.
 - Do not hardcode prices in descriptions unless the user specifically requests it.
@@ -65,7 +67,7 @@ Status:
 |---|---|---|
 
 ## Proposed metadata
-### Group display name
+### Group display name (Apple) or benefits (Play)
 `...`
 Characters:
 
@@ -82,10 +84,10 @@ Characters:
 |---|---|---|---|
 
 ## Validation
-- Recurring nature clear:
+- Renewal, expiry or installment commitment clear:
 - Duration clear:
 - Trial/offer wording safe:
 - Price/availability unchanged unless requested:
 - Localizations checked:
-- MCP fill available:
+- Change status: proposed, staged in Apple editor, Play verification pending, or verified in Play:
 ```

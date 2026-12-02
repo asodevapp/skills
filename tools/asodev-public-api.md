@@ -1,32 +1,44 @@
-# ASO.dev Developer API Reference
+# ASO.dev Developer API and Data MCP
 
-ASO.dev has one public API: the **Developer API**. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
+| Interface | Address | Use |
+|---|---|---|
+| Developer API | [OpenAPI contract](https://developer.aso.dev/openapi/developer-v1.json) · [REST documentation](https://developer.aso.dev/docs/) | Scripts, scheduled reports and product integrations. Resolve each operation ID to its method, path and schema here. |
+| ASO.dev Data MCP | `https://mcp.aso.dev/mcp` · [Client setup and credit rules](https://aso.dev/tools/mcp/) | Remote connector for ad hoc App Store market data and tracked keywords. Inspect the connected tool catalog. The two REST connection tests are outside this catalog. |
+| ASO.dev Console MCP | [Desktop setup and tool catalog](https://aso.dev/metadata/mcp-server/) | Selected project’s App Store Connect and Google Play data, draft editing and supported store operations. The app supplies the local connection details. |
 
-The same 29 operations are tools of **ASO.dev Data MCP** (see `tools/aso-dev-data-mcp.md`). This file covers the REST surface.
+The Developer API replaces the retired Partners API for external integrations. REST clients authenticate with `X-API-Key`. Data MCP supports OAuth for interactive sign-in and `X-API-Key` for key-based clients. REST and Data MCP use the same Developer API credits. Use the tools or REST methods corresponding to the requested task. Do not derive REST paths from MCP names.
 
-## Canonical sources
+## Worked REST request
 
-| What | URL |
-|---|---|
-| Overview | `https://developer.aso.dev/` |
-| Docs UI | `https://developer.aso.dev/docs/` |
-| OpenAPI | `https://developer.aso.dev/openapi/developer-v1.json` |
-| Dashboard (keys, balance, monthly cap) | `https://developer.aso.dev/dashboard/` |
-| Product page | `https://aso.dev/tools/api/` |
+For a nightly US iPhone report, estimate the cost of comparing yesterday’s ranks with those seven days earlier. Replace the app ID placeholder with the app’s numeric Apple ID. Inject the API key from the environment. Avoid verbose HTTP logging that records request headers.
 
-Re-read the live OpenAPI before describing parameters or prices: it is the contract. Snapshot below: 2026-11-20, 29 operations on 27 paths.
+```bash
+curl --fail-with-body --silent --show-error \
+  --header "X-API-Key: ${ASO_DEV_API_KEY}" \
+  --header 'Content-Type: application/json' \
+  --data '{"app_id":"<APP_STORE_ID>","country":"US","platform":"ios","direction":"falling","period_days":7,"limit":10}' \
+  'https://developer.aso.dev/v1/apps/keywords/rankings/movers?dry_run=true'
+```
 
-## Access
+After the estimate fits the budget, repeat without the dry-run query for observations. Store `meta.request_id`, `meta.usage.credits_charged` and the boundaries in `comparison.date_from` / `date_to`. Summarize the returned declines and `summary.matched_keywords` before the limit. If either boundary lacks a rank, that term cannot appear in this delta report; query its daily history separately.
 
-- Base URL: `https://developer.aso.dev` (all paths start with `/v1/`).
+Keyword operations use iOS storefront data. A Google Play package returned by project inventory can be used to identify the selected app in Console MCP. Play search reports, listing experiment outcomes, and campaign performance need the appropriate first-party reports.
+
+## Full reference
+
+Snapshot: OpenAPI of 2026-11-20 (29 operations), plus `getProjectApps` and `getAccountUsage` added later. Re-read the live OpenAPI before quoting parameters or prices: it is the contract and wins over this snapshot. Data MCP exposes every operation below as a tool named by its operation ID, except the two REST connection tests `testAuth` and `testDeveloperSurface`. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
+
+### Access
+
+- Base URL: `https://developer.aso.dev` (all paths start with `/v1/`). Keys, balance and per-key monthly caps: [dashboard](https://developer.aso.dev/dashboard/). Product page: [aso.dev/tools/api](https://aso.dev/tools/api/).
 - Auth: `X-API-Key: <key>` header. Optional `X-Request-ID` is echoed in `meta.request_id`.
-- Closed alpha: approved accounts only. Access starts with the Pro plan; Indie has no API.
-- Credits: from release, Pro includes 30,000 API credits per month and Marketing 50,000; unused credits expire at month end. During alpha, test credits are granted on request.
+- Access requires a paid Pro or Marketing seat with Developer API access; Indie has no API.
+- Included credits (snapshot 2026-11-20): Pro 30,000 and Marketing 50,000 per month; unused credits expire at month end. Check the dashboard for current allowances.
 - Each key can have a monthly credit cap in the dashboard; keys can be revoked there.
 - Use is limited to the team's internal workflows. Reselling data or building a competing service is not allowed (`https://aso.dev/api-terms/`).
 - Never put a real key in skill files, project context, README examples, commits or chat. Use `ASO_DEV_API_KEY` from the environment.
 
-## Limits
+### Limits
 
 | Limit | Value |
 |---|---|
@@ -37,15 +49,15 @@ Re-read the live OpenAPI before describing parameters or prices: it is the contr
 
 Operations that wait for Apple (`getAppChartLive`, `getAppChartHourly`, `queryAppChartWithMeta`) have a 10-minute request timeout.
 
-## Billing model
+### Billing model
 
-- Every operation supports `dry_run=true` (query parameter): it returns the estimate without reading data.
+- Every operation supports `dry_run=true` (query parameter, also for POST): it returns the estimate without reading data. `getAccountUsage` is free and shows the remaining balance.
 - Before running, the API reserves the upper estimate; the balance and the key cap must cover it. Unused credits are refunded.
 - Empty results cost 0. In rank history, a checked observation with no rank is billable.
 - Keyword rank operations cost half for apps in the key owner's active projects (non-manual apps).
 - `meta.usage` in every response: `credits_spent`, `credits_charged`, `balance_after`, `status` (`charged`, `tracked`, `dry_run`, `no_data`, `not_billable`, `duplicate`), `billing_unit`, `units`, `pricing_policy_version`.
 
-## Errors
+### Errors
 
 Errors use `application/problem+json` with `error_code` and `request_id`.
 
@@ -59,14 +71,14 @@ Errors use `application/problem+json` with `error_code` and `request_id`.
 | 500 | `internal_server_error` | retry later; report `request_id` to support@aso.dev |
 | 503 | `credit_ledger_unavailable`, `public_api_storage_unavailable` | temporary; retry with backoff |
 
-## Operations
+### Operations
 
 Parameters: countries are two-letter codes (`US`); keyword operations support `platform: ios` only; charts, category ranks and app details accept `ios`, `ipad`, `mac`. App IDs accept the numeric id, an `id` prefix or an App Store URL where noted in the schema.
 
 | Operation | Method and path | Returns | Credits |
 |---|---|---|---|
 | `getAppKeywordRankingsMovers` | `POST /v1/apps/keywords/rankings/movers` | keywords where an app grew or fell over 1/7/14/30 days ending yesterday UTC | `ceil(n * 2 / 5)` for n returned keywords; half for own apps |
-| `getAppKeywordRankingsCurrent` | `POST /v1/apps/keywords/rankings/current` | yesterday and today ranks for listed keywords, or all ranked keywords (`limit: 0`) | 2.6 per keyword with data; without keywords 6 per 250 keywords; half for own apps |
+| `getAppKeywordRankingsCurrent` | `POST /v1/apps/keywords/rankings/current` | yesterday and today ranks for listed keywords; without `keywords`, pages of the app's stored ranked keywords (`offset` + `meta.pagination.cursor_id`, `all_keywords: true` for full coverage) | 2.6 per keyword with data; without keywords 6 per 250 keywords; half for own apps |
 | `getAppKeywordRankingsHistory` | `POST /v1/apps/keywords/rankings/history` | daily ranks for app and keyword pairs, up to 60 days | 12 per pair with data; half for own apps |
 | `getAppKeywordRankings` | `POST /v1/apps/keywords/rankings/query` | legacy combined current/history | as current or history |
 | `getLiveKeywordSearchResults` | `POST /v1/keywords/search-results/live` | live Apple results for one keyword, or one app's rank with `app_id` | 15 |
@@ -85,10 +97,12 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 | `getAppDetailsLive` | `POST /v1/apps/details/live` | same fields refreshed from Apple | 9 |
 | `queryAppReviews` | `POST /v1/apps/reviews/query` | stored App Store reviews of any app, filters for country, rating, version, text, reply, dates | 9 per 100 reviews |
 | `getProjects` | `GET /v1/projects` | active projects of the key owner | 1 |
+| `getProjectApps` | see OpenAPI | apps of a project, including Google Play packages (inventory only) | see OpenAPI |
 | `getKeywordLists` | `POST /v1/keyword-lists` | tracked keywords of a project, app, country, platform | 1 |
 | `replaceKeywordList` | `PUT /v1/keyword-lists` | replaces the tracked list (write, destructive) | 1 |
 | `updateKeywordList` | `PATCH /v1/keyword-lists` | adds or removes tracked keywords (write) | 1 |
 | `deleteKeywordListEntry` | `DELETE /v1/keyword-lists/{tracking_id}` | deletes one entry, idempotent (write) | 1 |
+| `getAccountUsage` | see OpenAPI | balance, usage and caps | free |
 | `getSupportedCountries` | `GET /v1/dictionaries/countries` | App Store countries for app and chart operations | 1 |
 | `getSupportedKeywordCountries` | `GET /v1/dictionaries/keywords/countries` | countries with keyword data | 1 |
 | `getSupportedAppCategories` | `GET /v1/dictionaries/app-categories` | category ids, for example 6014 Games | 1 |
@@ -97,17 +111,6 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 
 Keyword list writes change tracking configuration only; they do not fetch fresh ranks.
 
-## Not in the API
+### Not in the API
 
-No operations for Apple Ads Share of Voice, Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. Use ASO.dev Companion MCP for store changes (`tools/aso-dev-local-mcp.md`).
-
-## Example
-
-```bash
-curl -sS -X POST "https://developer.aso.dev/v1/apps/keywords/rankings/movers?dry_run=true" \
-  -H "X-API-Key: ${ASO_DEV_API_KEY}" \
-  -H "Content-Type: application/json" \
-  -d '{"app_id":"<APP_ID>","country":"US","platform":"ios","direction":"falling","period_days":7,"limit":50}'
-```
-
-Remove `dry_run=true` to run it. Use REST for scheduled jobs, BI and services; use Data MCP for interactive questions in an AI client.
+No operations for Apple Ads Share of Voice, Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. Use ASO.dev Console MCP for store changes (`tools/aso-dev-local-mcp.md`).

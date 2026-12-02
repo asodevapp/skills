@@ -1,64 +1,38 @@
 ---
 name: apple-search-ads-intelligence
-description: "Use when the user wants Apple Search Ads or ASO.dev Ads Intelligence analysis: app ads, keyword ads, competitor ad creatives, custom product pages in ads, share of voice, auction insights, SAP as paid-intent signal, or paid/organic keyword alignment."
+description: "Analyze Apple Ads (ASA, formerly Apple Search Ads) competitor visibility, Share of Voice, auction snapshots, ad creatives and custom product pages. Connect observed search ads to organic App Store keyword or creative tests."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
-# Apple Search Ads Intelligence
+# Apple Ads competitive intelligence
 
-Use Apple Search Ads and ASO.dev Ads Intelligence data to connect paid keyword demand, competitor creatives, CPP usage, and organic ASO strategy.
+Start with the decision the user wants to make. Investigating a competitor's brand coverage calls for sampled ads. Deciding whether to raise your own bid also needs account performance. Keep the app ID, exact search term, storefront, period with time zone, device if available and source alongside every observation.
 
-## ASO.dev surfaces
+## Select an ASO.dev view
 
-Use when available:
+| Question | Evidence to collect |
+|---|---|
+| Where should we investigate an advertiser? | Ads Overview compares an app's average daily distinct observed search terms by country and slot. Check available days. A covered day with zero sightings counts as zero. A day without data drops out of the average. The cross-country summary uses dates with shared coverage. [Ads Overview](https://aso.dev/ads/overview/) |
+| Where was a particular app or creative seen? | Start with the app ID in App Ads. Open a creative's keyword count to see queries associated with it in that country. The count measures distinct observed queries. [App Ads](https://aso.dev/ads/ad-info/) |
+| Who appeared for a specific query? | Start with the exact query and storefront in Keyword Ads. Collect advertiser IDs, slot, observed creative and CPP link where available. Broad match and Search Match can surface an ad even when the advertiser never added that exact keyword. [Keyword Ads](https://aso.dev/ads/keywords-ads/) |
+| Is another app gaining visibility over time? | Use the tracked keyword and country in Share of Voice. Record both slot counts, the comparison period, last check and personalization setting (standard, personalized or combined). [Share of Voice](https://aso.dev/ads/sov/) |
+| Who was observed in one auction check? | Auction Insights produces a one-time task report. Preserve its run time and completion status. Report order lists the apps discovered during the run. Use the first observed ad position for the slot. A single run cannot establish a visibility trend or disclose bids. [Auction Insights](https://aso.dev/ads/auction/) |
+| Which message does a competitor use for this intent? | CPP Explorer groups observed default creatives, A/B variants and custom product pages. Filter by app IDs, country, period and slot, then follow available keyword associations. An empty result means no matching evidence was returned. A variant appearing in this dataset gives no test outcome. [CPP Explorer](https://aso.dev/ads/cpp-explorer/) |
 
-- App Ads: keywords an app advertises on, creatives used, CPPs in campaigns, country/device filters.
-- Keyword Ads: apps advertising on a search term, ad creatives, CPPs, country/device visibility.
-- Share of Voice and Auction Insights when the data is available.
-- SAP and Search Term Rank Report as supporting demand context, not as exact spend data.
+## Interpret the share
 
-## Workflow
+ASO.dev labels the top Search Results ad **Ads 1** and the second ad, observed at the third result on the page, **Ads 2**. Both belong to the Search Results placement. Apple determines where an eligible ad appears. Advertisers cannot choose or bid for either slot individually. [Search Results placement](https://ads.apple.com/app-store/help/ad-placements/0082-search-results)
 
-1. Identify app, country, device, campaign goal, and target keyword cluster.
-2. Compare paid visibility with organic rankings and metadata coverage.
-3. Inspect competitor ad creatives and CPP promises.
-4. Recommend CPP, metadata, screenshot, and keyword tracking actions.
-5. Hand off to `cpp-ppo-pages`, `keyword-research`, `metadata-editor`, or `screenshot-brief`.
+- **Per-slot SOV.** Divide the app's observations in that slot by the report's sample total for that slot. The detailed chart includes recorded “No ads” checks in the Ads 1 denominator. Ads 2 uses its own observed second-position total. A missed collection supplies no observation. For an overall sample share, sum the two numerators and denominators before dividing. If a denominator is unavailable or zero, report the coverage gap.
+- **Changes.** Compare like query, storefront, slot, personalization mode and time windows. Give numerator, denominator and change in percentage points when available. ASO.dev typically checks tracked terms about every ten minutes. Actual checks and gaps determine the sample. A lower top-slot share can accompany a change in ad coverage even if the advertiser's bidding is unchanged.
+- **First-party Impression Share.** Apple's account report divides the advertiser's impressions in the first or any ad position by total searches for that term in the market. Keep the returned metric label and any range. Its Rank compares advertisers on impression share. Organic rank measures position in unpaid results. [Apple Ads metric definitions](https://ads.apple.com/app-store/help/reporting/0023-reporting-options-and-definitions)
 
-## Output
+## Turn an observation into a test
 
-```md
-# Apple Search Ads Intelligence
+1. Identify the intent behind a recurring advertiser, screenshot or CPP. Keep the observed search term distinct from the targeting keyword. Record any claim and the actual screen or feature shown. A competitor sighting cannot reveal its spend, conversions, match type or campaign settings.
+2. For **organic evidence** in the same iPhone storefront, use ASO.dev Data MCP. Choose `getLatestKeywordSearchResults` for a stored snapshot, `getAppKeywordRankingsHistory` for dated organic ranks and `getKeywordPopularityMetricsLatest` for current relative demand. Use history when the comparison needs dated evidence. Latest search results have no observation timestamp. Label the retrieval time separately. Estimate Data MCP credits before calling a metered tool. Preserve source and scale for popularity: Apple Ads Insights can report 1–5 while ASO.dev presents SAP on its own 1–100 scale. An ASO.dev SAP of zero indicates missing data. [ASO.dev SAP](https://aso.dev/aso/sap/) · [Data MCP](https://aso.dev/tools/mcp/)
+3. For **campaign economics**, request the owner's Apple Ads Search Terms or Ads report scoped to the same app, market, dates and ad group, as appropriate. Compare matched queries or ad variations using compatible spend, taps and attributed installs. The ASO.dev MCP servers do not supply competitor SOV, Auction Insights or an Apple Ads account's campaign figures. Use a shared ASO.dev view, export or screenshot for the observations. With organic data alone, identify promising terms and leave paid exposure unknown.
+4. Recommend a specific action tied to the evidence. For a localized creative test, state the audience, the original screenshot or message to try, how the app delivers it, the comparison and the primary measure. For an organic gap, inspect the editable localization through Console MCP before drafting a field change. For brand defense, check the owner's impression share and acquisition costs before proposing spend. Report the source, scope, strongest observation, alternative explanation and next measurement. Drafting a test requires no campaign activation or metadata write. [Console MCP](https://aso.dev/metadata/mcp-server/)
 
-App:
-Country:
-Device:
-Keywords/competitors:
-Sources:
-
-## Paid landscape
-| Keyword | Advertisers | Creative/CPP pattern | Organic rank | Opportunity |
-|---|---|---|---:|---|
-
-## Competitor ad patterns
-| Competitor | Keywords | Promise | Asset pattern | Gap |
-|---|---|---|---|---|
-
-## Recommendations
-| Action | Surface | Reason | Success metric |
-|---|---|---|---|
-
-## Hand-off
-- CPP/PPO:
-- Metadata:
-- Screenshots:
-- Keyword tracking:
-```
-
-## Rules
-
-- Do not infer bid, budget, conversion, or spend without data.
-- Do not copy competitor creatives or trademarked terms.
-- Use paid signals to prioritize tests; validate with actual campaign and conversion data.
-- Keep Apple Ads recommendations distinct from organic App Store metadata edits.
+**Worked example.** In two synthetic, comparable weeks for the US query “Example Maps offline”, your Ads 1 sample share went from 15/50 to 12/60, a decline from 30% to 20% (10 percentage points). Twelve of the latest 60 checks showed no ad. Your Ads 2 share was 6/24, or 25%. A competitor's CPP emphasized offline use, while your organic rank stayed at 1. Check the owner's US search-term report for the same weeks before proposing a bid change. If your product supports offline use, test an original CPP showing the offline workflow for that intent and evaluate tap-through install conversion against a comparable baseline. Keep the observed competitor placement and your eventual campaign result as separate findings.

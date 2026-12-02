@@ -11,7 +11,7 @@ What ASO.dev skills are available? Group them by workflow.
 ```
 
 ```text
-Check whether ASO.dev Companion MCP (aso-dev) and ASO.dev Data MCP (aso-dev-api) are connected.
+Check whether ASO.dev Console MCP (aso-dev) and ASO.dev Data MCP (aso-dev-api) are connected.
 Tell me which current page data can be read, but do not fill anything.
 ```
 
@@ -36,7 +36,7 @@ It has Pomodoro timers, focus sessions, calendar blocking, app limits, and weekl
 
 The brand is not famous. Optimize App Name, Subtitle, Keyword Field, Promotional Text, and the first 3 lines of Description.
 Lead with important functional keywords before the brand when that is better for search suggestions.
-Show exact character counts and explain what changed.
+Show exact character counts and the UTF-8 byte count of the final keyword field.
 ```
 
 ### Google Play Listing
@@ -65,7 +65,7 @@ Check character limits, duplicate terms, keyword waste, and whether the title/su
 ### Cross-Localization
 
 ```text
-Localize this App Store metadata from en-US into de-DE, fr-FR, es-ES, and ja-JP.
+Localize this App Store metadata from en-US into de-DE, fr-FR, es-ES, and Japanese, using the store locale codes from the app.
 Translate search intent, not just words.
 
 App: <app name>, a sleep app
@@ -131,7 +131,7 @@ Return event name, short description, long description, media direction, timing,
 Design a Product Page Optimization test for a photo editing app.
 Hypothesis: AI background removal converts better than filters for creator traffic.
 
-Define variants, screenshot sequence differences, target audience, metrics, minimum runtime, confidence threshold, and decision rules.
+Specify the control, treatments, eligible locales and traffic split. Explain how you will read the effect and confidence reported by App Store Connect.
 ```
 
 ### Featuring Nomination
@@ -154,7 +154,7 @@ Group sentiment themes, identify product issues, draft reply templates, and sugg
 
 ```text
 Use ASO.dev Measurements data to evaluate the first 14 days after our metadata update.
-Compare impressions, product page views, conversion rate, downloads, revenue, ratings, and review themes.
+Use the exported Measurements figures for impressions, product page views, conversion rate, downloads and revenue. Use dated review data for ratings and review themes.
 Separate likely metadata effects from ads, seasonality, and launch novelty.
 ```
 
@@ -211,7 +211,51 @@ low-rated reviews without a reply, ranked keywords, keywords that fell this week
 category rank for 30 days. Start with five quick wins, then ask before filling drafts.
 ```
 
-## Developer API and MCP
+## Apple Ads (ASA)
+
+### Move a query from discovery to exact
+
+```text
+In our US Manage Bids campaign the discovery and exact groups share one budget.
+The broad keyword “scanner” matched “receipt scanner”. On this query we spent $64
+for 80 taps and 10 tap-through new downloads. Our target is $8 per new download.
+We also matched “radio scanner”, a feature we don't offer. Propose the edits.
+```
+
+A useful plan identifies the measured $6.40 cost per tap-through new download and the $1 affordable average CPT at the observed 12.5% rate. Check that the exact destination can serve before excluding “receipt scanner” in discovery. Scope “radio scanner” separately. Keep the campaign's shared targeting usable.
+
+### Explain a brand SOV change
+
+```text
+In two comparable US weeks, ASO.dev recorded our brand ad in Ads 1 on 30/100
+and 45/180 checks, including no-ad checks. Ads 2 had different sample sizes.
+Our organic rank stayed at 1. Did a competitor outbid us? Should we raise our bid?
+```
+
+Ads 1 sightings increased while the sampled share fell from 30% to 25%. Look for which advertisers or no-ad observations gained share and request the advertiser's performance and settings to assess a bid change. A single Auction Insights report cannot establish competitor bids.
+
+### Review paid and organic acquisition
+
+```text
+Our US search campaign spent $120. Apple Ads reports 12 tap-through new downloads,
+8 tap-through redownloads and 4 view-through new downloads. App Store Connect Search
+shows 80 first-time downloads. How much did each new user cost, and how many installs
+were incremental?
+```
+
+State the acquisition definition. Tap-through new downloads cost $10 each, tap-through installs $6, and total attributed installs $5. App Store Search includes search results ads. Estimating incremental downloads requires a control or other credible counterfactual.
+
+### Choose a page for a paid query
+
+```text
+Our DE search ad group focuses on “Belege scannen”. We have an approved localized
+receipt-capture CPP and a default page about invoicing. Draft an ad variation plan,
+including which page should receive the tap and how we would compare results.
+```
+
+Identify the ad group, page, locale, device eligibility and fallback. The advertiser activates the custom ad in Apple Ads. Organic CPP search keywords are a separate App Store Connect setting.
+
+## Public API and MCP
 
 ### Data MCP
 
@@ -220,30 +264,93 @@ Using ASO.dev Data MCP, show which keywords app 1234567890 lost in the US over 7
 Run a dry run first, then report the credits spent and the balance after.
 ```
 
-### Developer API
+### Console MCP
 
 ```text
-Re-check the ASO.dev Developer API OpenAPI document before answering.
-Write a weekly cron job that sends falling keywords for my apps to Slack, with dry-run
-cost estimation, Retry-After handling and the key read from ASO_DEV_API_KEY.
-```
-
-### MCP Safety Check
-
-```text
-Explain which ASO.dev Companion MCP tools only read, which stage drafts in ASO.dev,
+Explain which ASO.dev Console MCP tools only read, which stage drafts in ASO.dev,
 and which change App Store Connect or Google Play at once.
 Then inspect the selected app and tell me what data is available without making changes.
 ```
 
+### Developer API
+
+```text
+Re-check the ASO.dev Developer API OpenAPI document before answering.
+Summarize currently documented endpoints and generate a minimal integration checklist.
+Do not infer undocumented endpoints from local MCP tools.
+```
+
+### Scheduled Developer API job
+
+```text
+Write a weekly cron job that sends falling keywords for my apps to Slack, with dry-run
+cost estimation, Retry-After handling and the key read from ASO_DEV_API_KEY.
+```
+
+### Apple keyword losses to an editorial draft
+
+```text
+For my iPhone app <Apple app ID> in Germany, find the search terms that lost the most
+positions over the last seven days. I can spend 30 credits. Before reading paid data,
+estimate the cost. Draft a new de-DE keyword field and show what it replaces.
+```
+
+Expected actions: confirm the store app and country, estimate the bounded movers query, and use the remaining budget only for relevant follow-ups. Match the Console editor to the app before preparing the diff. Report any gaps and the actual credits charged. Leave the draft in chat for this request.
+
+### Google Play acquisition and a first-screenshot test
+
+```text
+Our German Play listing lost traffic. In the supplied export, search user impressions
+fell from 4,000 to 3,000 and install clicks fell from 400 to 300 across two equal periods.
+Should we replace our first screenshot? We have no experiment running.
+```
+
+Expected result: the reported click-through rate is 10% in both periods. Investigate reach and traffic mix. Propose a controlled creative test if justified. Keep store actions as clicks and use the Play export as the source.
+
+### A Google Play custom listing and the main editor
+
+```text
+Rewrite the German short description on our named January campaign listing.
+The ASO.dev editor shows the right package and language. The only export attached
+is from the main listing. Can we fill the campaign copy now?
+```
+
+Request the named listing’s current text and audience from Play Console, or provide a candidate with that context marked missing. The main editor cannot identify or fill the named listing.
+
+### New market before release
+
+```text
+Choose between Germany and Austria for our first German-language launch. We have no app ID
+yet. Our Android app already supports German onboarding, but iOS only supports English.
+Compare the stores separately and tell me which evidence would change your recommendation.
+```
+
+### A Google Play promotion
+
+```text
+Our Android running game has a seven-day team challenge in January. Draft a Google Play
+promotional event in German and English. Teams earn a new medal; entry is free. Mark
+missing dates, artwork and eligibility checks and leave submission to our Play team.
+```
+
+### A tracking-list change
+
+```text
+Add “interval timer” to tracking for our US iPhone app. Preserve existing terms.
+Show the target project, app, country and proposed change before writing anything.
+```
+
+Expected actions: read the tracking list through Data MCP, check the term, and propose an additive update only if needed. On approval, verify the list after the update. The store keyword field is a separate target.
+
 ## Regression Checklist
 
 - Skill discovery works in the target agent.
-- Local MCP read paths are checked before drafting active-page changes.
+- The selected Console app, locale and editable version or track match the requested target.
 - Drafts show character counts for store metadata.
 - The agent waits for explicit approval before filling ASO.dev drafts.
-- Developer API answers re-check OpenAPI; Companion MCP is never asked for keyword ranks or popularity.
-- Data MCP calls show a credit estimate before large requests and report credits spent.
+- A request for a draft produces a draft. A requested fill stages only the specified fields in the identified editor.
+- Data MCP queries respect the requested credit budget and label stored, live or supplied observations. REST integrations use the published OpenAPI contract.
+- Console MCP is never asked for keyword ranks or popularity; Data MCP shows a credit estimate before large requests and reports the credits spent.
 - Screenshot and video prompts prioritize the first 2-3 screenshots and first 3 video seconds.
 - Review replies are grouped by theme before individual drafts.
 - Monetization prompts separate IAPs, subscriptions, pricing, and availability.
