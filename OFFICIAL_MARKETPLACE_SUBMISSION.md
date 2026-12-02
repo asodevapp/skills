@@ -70,7 +70,7 @@ https://aso.dev/privacy/
 Author:
 
 ```text
-ASO.dev
+ASO.dev LLP
 ```
 
 Category:
