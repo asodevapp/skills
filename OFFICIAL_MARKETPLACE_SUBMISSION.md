@@ -34,13 +34,13 @@ asodev-skills
 Version:
 
 ```text
-1.1.0
+1.2.1
 ```
 
 Description:
 
 ```text
-ASO.dev skills and ASO.dev Data MCP for App Store Optimization: keyword ranks, search results, popularity, charts and reviews, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.
+ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, app icons, reviews and replies, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.
 ```
 
 Repository:
@@ -82,7 +82,7 @@ marketing
 Keywords:
 
 ```text
-aso, app-store-optimization, app-store-connect, google-play, metadata, localization, keywords, reviews, monetization
+aso, app-store-optimization, app-store-connect, apple-search-ads, google-play, metadata, localization, keywords, reviews, monetization
 ```
 
 Tags:
@@ -93,6 +93,23 @@ aso, app-store, google-play, growth, localization, metadata
 
 ## Marketplace Listing Copy
 
+Plugin description:
+
+```text
+ASO.dev Skills is a Claude Code plugin for App Store Optimization and app growth work. It gives product, marketing, and growth teams focused Agent Skills for ASO audits, App Store and Google Play metadata, keyword research, competitor analysis, localization, review analysis, screenshot briefs, In-App Events, featuring nominations, CPP/PPO planning, Play listing experiments and promotional content, subscriptions, IAP, pricing, monetization, seasonal campaigns, Console MCP listing workflows and Data MCP research.
+```
+
+Example use cases:
+
+```text
+- Audit an app's App Store or Google Play listing and turn the findings into a prioritized ASO action plan.
+- Rewrite App Store metadata, Google Play metadata, What's New text, or localized listing copy using ASO.dev context and platform limits.
+- Analyze keyword/search query CSVs, competitor gaps, Search Ads Popularity, and ASO.dev keyword data to build a practical keyword strategy.
+- Plan an Apple Ads campaign, evaluate search-term costs from the advertiser’s report, and use competitor ad observations to brief a localized custom product page.
+- Draft App Store In-App Events, featuring nominations, screenshot briefs, CPP/PPO variants, IAP metadata, subscription copy, pricing plans, and seasonal campaign updates.
+- Review app ratings, negative reviews, sentiment themes, feature requests, and reply/complaint drafts before filling ASO.dev workflows through ASO.dev Console MCP.
+```
+
 Short description:
 
 ```text
@@ -102,7 +119,7 @@ ASO.dev skills for app marketers, growth teams, and AI agents working with App S
 Long description:
 
 ```text
-ASO.dev Skills is a Claude Code plugin with 28 Agent Skills and the ASO.dev Data MCP server (sign in with an ASO.dev account; calls spend Developer API credits) for App Store Optimization and app growth workflows. It covers ASO audits, App Store and Google Play metadata, keyword research, competitor analysis, Apple Ads intelligence, app analytics, localization, Figma JSON screenshot localization, screenshot briefs, reviews and ratings, App Store In-App Events, featuring nominations, CPP/PPO workflows, in-app purchases, subscriptions, pricing and availability, monetization strategy, seasonal planning, validation, ASO.dev local AI Companion MCP workflows, and ASO.dev public API workflows.
+ASO.dev Skills is a Claude Code plugin with Agent Skills for App Store Optimization and app growth workflows, plus the ASO.dev Data MCP server (sign in with an ASO.dev account; calls spend Developer API credits). It covers ASO audits, App Store and Google Play metadata, keyword research, competitor analysis, Apple Ads campaign planning, search-term performance and competitor ad intelligence, app analytics, localization, Figma JSON screenshot localization, screenshot briefs, reviews and ratings, App Store In-App Events, featuring nominations, CPP/PPO workflows, in-app purchases, subscriptions, pricing and availability, monetization strategy, seasonal planning, validation, ASO.dev Console MCP, Data MCP, and the Developer API.
 ```
 
 Install/test command:

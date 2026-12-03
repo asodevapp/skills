@@ -3,8 +3,8 @@
   "name": "asodev-skills",
   "displayName": "ASO.dev Agent Skills",
   "icon": "./.claude-plugin/icon.png",
-  "version": "1.1.0",
-  "description": "ASO.dev skills and ASO.dev Data MCP for App Store Optimization: keyword ranks, search results, popularity, charts and reviews, App Store Connect workflows, Google Play ASO, metadata, localization, reviews, monetization, subscriptions, pricing, In-App Events, featuring nominations, local AI Companion MCP workflows, and ASO.dev public API workflows.",
+  "version": "1.2.1",
+  "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, app icons, reviews and replies, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
   "author": {
     "name": "ASO.dev LLP",
     "url": "https://aso.dev"
@@ -20,11 +20,13 @@
     "aso",
     "app-store-optimization",
     "app-store-connect",
+    "apple-search-ads",
     "google-play",
     "metadata",
     "localization",
     "keywords",
     "reviews",
-    "monetization"
+    "monetization",
+    "mcp"
   ]
 }

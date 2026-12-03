@@ -2,7 +2,7 @@
 name: metadata-editor
 description: "Use when the user wants to write, rewrite, optimize, compare, validate, or bulk-fill Apple App Store or Google Play metadata in ASO.dev: title, subtitle, keyword field, description, promotional text, short description, full description, or What's New."
 metadata:
-  version: 1.0.0
+  version: 1.2.1
 ---
 
 # Metadata Optimization
@@ -11,13 +11,30 @@ Write App Store and Google Play metadata that balances search visibility, conver
 
 ## Workflow
 
-1. Use `current-metadata-fetch` to read current values.
-2. Use `get_project_context` if positioning, tone, audience, or forbidden claims are relevant.
+1. Read the selected app and current values with ASO.dev Console MCP: `get_editor_data` for Apple or `get_google_editor_data` for Play. With no connection, use a supplied export or pasted baseline and identify missing fields.
+2. Take positioning, tone and product facts from the brief, current app or supplied context. The optional project-context tool is debug-only.
 3. Identify platform, country, locale, target keywords, and page type: default listing, release metadata, CPP/PPO draft, or Google listing.
-4. If target keywords are missing, use `keyword-research` first; use `keyword-coverage` to distribute selected keywords.
+   For CPP/PPO, route page-specific assets and copy to the custom page or treatment workflow. Prepare Google custom listing and experiment text for the matching object in Play Console. The available Google editor text fill serves the main listing or release notes.
+4. For iOS research, use ASO.dev Data MCP ranks or popularity for the requested storefront, date and app. For Google Play, use actual Play acquisition terms, localized listing evidence or user-supplied research. Label unmeasured suggestions.
 5. Draft only requested locales and fields.
-6. Validate with `validate_ai_companion_data` using `appMetadata` or `googleMetadata`.
-7. If the user asked to apply/fill, use `bulk_fill` or `bulk_fill_google`.
+6. Validate each merged locale record with `validate_ai_companion_data` using `appMetadata` or `googleMetadata` and `data.localizations`.
+7. When authorized to stage the draft, send only the changed fields and requested locales with `confirmApply: true` to `bulk_fill` or `bulk_fill_google`. Verify the locale-by-field result and report `fallbackLocales`, `skippedFields` or `skippedInfoOnlyLocales` and inspect the actual field values. Use the exact existing locale keys because the Apple editor can resolve an unsupported regional variant to a different localization. Store saving and submission are separate actions.
+
+## ASO analysis before a rewrite
+
+Diagnose the current fields before drafting. For the App Store, join the owned fields (Console MCP `get_editor_data` with `asoOnly: true` and the target `country`) with rank evidence for the same storefront: ASO.dev Data MCP `getAppKeywordRankingsCurrent` with the field's terms as `keywords`, and `getKeywordPopularityMetricsLatest` for a shortlist. Estimate the credits first. For Google Play, join `get_google_editor_data` with the Play Console search-term report.
+
+| Current state of a term | Reading | Typical proposal |
+|---|---|---|
+| In a field and ranked in the top 10 | Working | Keep its tokens in place |
+| In the keyword field, ranked lower | Relevant but weakly placed | Test it in the subtitle or title, if it fits the positioning |
+| In a field, checked and unranked | Low relevance or strong competition | Candidate to replace, unless the field changed recently |
+| Ranked but in no field | Ranking through other tokens or signals | Decide whether explicit coverage is worth the space |
+| In the target set, absent and unranked | Gap | Add by priority |
+
+Record per field as well: the share of the title used by the brand, title words repeated in the subtitle or keyword field, unused keyword bytes, and whether the first lines of the description state the main benefit.
+
+For every token a draft removes, list the ranked terms that depend on it with their current ranks. Save the pre-change ranks with their date and note the release date. Afterwards compare matched days with `getAppKeywordRankingsHistory`. A rank change after the release is an observation. Check ads, featuring and seasonality before calling it an effect.
 
 ## Quality gate
 
@@ -42,11 +59,11 @@ When ASO.dev editor data is available, use it instead of guessing:
 
 | Field | Limit | Search role |
 |---|---:|---|
-| `title` | 30 | Indexed, highest weight |
+| `title` | 30 | Search relevance and visible identity |
 | `subtitle` | 30 | Indexed |
-| `keywords` | 100 joined chars | Indexed, hidden |
+| `keywords` | 100 bytes including commas ([Apple field specification](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)) | Indexed, hidden |
 | `promotionalText` | 170 | Conversion, not indexed, can change without app version |
-| `description` | 4000 | Conversion, not indexed by App Store search |
+| `description` | 4000 | Product positioning and conversion |
 | `whatsNew` | 4000 | Update communication |
 
 ### Google Play
@@ -62,8 +79,8 @@ When ASO.dev editor data is available, use it instead of guessing:
 ### Title
 
 - Include the strongest target keyword naturally when possible.
-- Lead with brand only when it is a known brand with meaningful search demand or trust value.
-- For lesser-known apps, lead with the most important functional keyword/intent and place the brand at the end when brand inclusion is still needed; this helps App Store suggestions and phrases form from higher-priority keywords first.
+- Keep the canonical brand when the project or brief specifies it, including in a descriptor-first title. Confirm the accepted spelling for the target locale.
+- When positioning allows, compare a functional descriptor first with a brand-first option. Choose the clearest wording for the target audience.
 - Keep it readable in search results.
 - Avoid wasting characters on legal marks unless required.
 - Provide 3 options when optimizing a title.
@@ -84,16 +101,16 @@ Good structures:
 
 ### Apple keyword field
 
-- Comma-separated with no spaces.
-- Treat as an array internally for MCP payloads.
-- Do not repeat words already in title/subtitle unless deliberate.
+- Separate terms with commas and omit padding after separators. Keep internal spaces in meaningful phrases when intentional.
+- Send the Apple editor field as a single comma-joined string. Count the UTF-8 bytes in the final value, including separators.
+- Exclude duplicates of the app name, subtitle and category. Check each keyword against Apple's field specification, which calls for more than two characters per keyword.
 - Prefer singular forms unless data supports plural.
 - Do not include app name, competitor brands, `app`, or `free`.
 - Prioritize by relevance first, then popularity/opportunity.
 
 ### Apple description
 
-- App Store search does not index it; write primarily for conversion.
+- Write primarily for conversion. Apple identifies title, subtitle, keywords and primary category as textual relevance signals. Use the description to explain the product in the user's language. [Apple App Store search](https://developer.apple.com/app-store/search/)
 - The first 2-3 lines should communicate the core user benefit before users tap "more".
 - Use benefits before feature lists.
 - Include only real proof: ratings, awards, press, usage numbers, or testimonials the user provides.
@@ -130,8 +147,8 @@ Do not hardcode prices, dates, discounts, or availability unless current data or
 
 ## Apple rules
 
-- Apple keywords should be comma-separated without spaces.
-- Avoid duplicate keyword words across title, subtitle, and keywords unless deliberate.
+- Check the exact Apple keyword string at the locale boundary, including separator bytes.
+- Remove duplicate words across the title, subtitle and keyword field when they consume keyword space.
 - Do not add competitor trademarks or unsupported claims.
 - Do not change URLs, privacy text, or legal copy unless explicitly requested.
 - Flag weak hooks such as "Welcome to..." or generic "best app for..." claims.
@@ -152,13 +169,17 @@ Target keywords:
 | Locale | Field | Issue | Fix |
 |---|---|---|---|
 
+## Rank evidence
+| Term | Locale and field | Rank and date | Popularity | Decision (keep, move, replace, add) |
+|---|---|---:|---:|---|
+
 ## Recommended metadata
 ### locale-code
-| Field | Recommended | Characters | Keywords covered | Rationale |
+| Field | Recommended | Length and unit | Keywords covered | Rationale |
 |---|---|---:|---|---|
 
 ## Alternatives
-| Field | Option | Copy | Characters | Angle |
+| Field | Option | Copy | Length and unit | Angle |
 |---|---|---|---:|---|
 
 ## Keyword coverage matrix
@@ -170,29 +191,31 @@ Target keywords:
 |---|---|---|---|
 
 ## Validation
-- Character limits:
+- Field limits (characters, except Apple keywords in UTF-8 bytes including commas):
 - Keyword duplication:
+- Ranked terms removed or moved (term, rank, date):
 - Keyword research source:
 - Unsupported claims:
 - URLs/privacy/legal unchanged:
 - MCP validation:
-- Ready for `bulk_fill`:
+- Ready for scoped editor fill:
 ```
 
 ## Fill payload rule
 
-When filling Apple metadata, send:
+For an approved Apple fill, use the locale keys returned by the editor and a locale-to-fields map, as in this illustrative example:
 
 ```json
 {
-  "locales": ["en-US"],
+  "locales": ["EN_US"],
   "fields": ["title", "subtitle", "keywords"],
   "data": {
-    "en-US": {
-      "title": "...",
-      "subtitle": "...",
-      "keywords": ["keyword", "keyword2"]
+    "EN_US": {
+      "title": "Example Planner",
+      "subtitle": "Organize your study week",
+      "keywords": "timetable,homework"
     }
-  }
+  },
+  "confirmApply": true
 }
 ```
