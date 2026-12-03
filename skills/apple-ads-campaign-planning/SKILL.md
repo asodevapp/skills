@@ -13,6 +13,24 @@ First check whether the advertiser uses Basic or Advanced. In Basic, plan around
 
 For an existing Advanced account, read the placement, campaign settings and reporting period. In search results, use the Search Terms report to distinguish the actual query from the entered keyword and match source. For other placements, use campaign, ad group or ad reports at the available level. ASO.dev Data MCP can supply organic App Store rank and search popularity. ASO.dev Console MCP can inspect the selected store listing. Campaign budgets, bids, paid performance and ad assignments belong to the advertiser's Apple Ads account. With only a product brief, deliver a proposed setup and label unmeasured economics as assumptions. [ASO.dev Data MCP](https://aso.dev/tools/mcp/) · [ASO.dev Console MCP](https://aso.dev/metadata/mcp-server/)
 
+## ASO analysis: organic context before spending
+
+Check what the listing already earns for each query theme, so paid coverage complements it.
+
+1. ASO.dev Data MCP `getAppKeywordRankingsCurrent` with the planned terms as `keywords` for the storefront, and `getKeywordPopularityMetricsLatest` for the shortlist. Estimate the credits first.
+2. ASO.dev Console MCP `get_editor_data` (`asoOnly: true`, the same `country`) for the title, subtitle and keyword field. Search Match draws on the listing, so a listing that omits a theme gives it little to match.
+3. `get_apple_media_data` for the screenshots a default ad would show, and `get_reviews_data` for the recent reviews a searcher may read.
+
+| Organic position for a relevant term | Paid reading | Metadata reading |
+|---|---|---|
+| Top 3, own brand | Defensive coverage only if competitors advertise on it. Check Share of Voice with `apple-search-ads-intelligence` | None |
+| Top 10, non-brand | Paid adds a second position. Judge it on incremental downloads | Protect the tokens in any rewrite |
+| Ranked below the top 10 | Paid can cover the gap now | Candidate for stronger placement through `metadata-editor` |
+| Unranked, relevant | Discovery or an exact test | Candidate for the next metadata release if the query converts |
+| Unranked, weak fit | Leave out | None |
+
+List the listing fixes that should precede spend, such as a missing theme or screenshots that do not show the advertised feature. Paid results for a term later become evidence for `keyword-research`.
+
 ## Pick the placement and destination
 
 | Goal | Placement | What to prepare |

@@ -25,6 +25,19 @@ For a proposed change, present the store, entity, region, currency, current and 
 - **Apple subscriptions.** Match the subscription, `pricingType` and `planType` to the open editor. A `monthly_commitment` plan bills monthly on a one-year commitment. On an existing win-back or retention offer, report any settings written directly separately from prices still awaiting Save.
 - **Google Play.** Match the returned product, base plan, offer, zero-based phase or purchase option to the open editor. Enter currency amounts in regional currency units. For a 20% discount pass `price: 20` with `currencyCode: "%"`. The accepted percentage is above 0 and below 100. For a free-trial phase, change availability only. A rental option has no writable price here. Invalid regions stage nothing.
 
+## ASO analysis: price and availability audit
+
+| Check | Evidence |
+|---|---|
+| Listing locales against availability: a localized listing for a territory where the app or product is not sold, or a sold territory with no fitting locale | Console MCP `get_editor_data` / `get_google_editor_data` with the pricing reads. App distribution territories from the store console |
+| Regional spread: each territory's price beside the base price, in its own currency | `get_apple_app_pricing`, `get_apple_subscription_pricing`, `get_google_pricing_data`. Compare across currencies only with a stated exchange rate and date |
+| Copy against price: prices, trials or discounts stated in descriptions, promotional text or screenshots | Listing reads against the prices and `get_apple_subscription_offers` |
+| Scheduled changes that land inside a campaign, event or featuring window | Price schedules in the same reads |
+| Competitor price for a paid app in the same storefront | ASO.dev Data MCP `queryAppSummary` (1 credit per app and country) |
+| Price change as a timeline marker | The change date and scope, for `app-analytics` |
+
+Visibility starts with availability: an app that is not distributed in a storefront cannot rank there, whatever its metadata says. Report findings by entity, territory and currency. A price or territory finding is a recommendation for the owner. It is not an instruction to stage a change.
+
 ## Required snapshot
 
 - Entity type: app, IAP, subscription, offer, or territory availability

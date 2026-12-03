@@ -107,7 +107,7 @@ Release configuration: 108 tools. Effect: `read` changes nothing; `draft` stages
 | `get_google_editor_data` | Reads Google Play metadata of the selected app | read |  |
 | `bulk_fill_google` | Fills Google Play metadata fields in several locales | draft (user saves in ASO.dev) | open |
 | `create_google_editor_locales` | Adds missing Google Play locales | draft (user saves in ASO.dev) | open |
-| `get_keywords_color_data` | Reads color tags and their keywords | read |  |
+| `get_keywords_color_data` | Reads color tags, keyword assignments and `syncByApp` (workspace-wide or per-app lists) | read |  |
 | `create_keywords_color_tag` | Creates a color tag and can assign it to keywords | ASO.dev only |  |
 | `update_keywords_color_tag` | Renames or recolors a tag | ASO.dev only |  |
 | `delete_keywords_color_tag` | Deletes a tag and removes it from keywords | ASO.dev only |  |
@@ -117,7 +117,7 @@ Release configuration: 108 tools. Effect: `read` changes nothing; `draft` stages
 
 | Tool | Purpose | Effect | Screen |
 |---|---|---|---|
-| `get_reviews_data` | Reads App Store reviews, with filters for unanswered and low-rated ones | read |  |
+| `get_reviews_data` | Reads App Store reviews, saved reply/complaint prompts; filters `unansweredOnly`, `badRatingOnly`, `maxRating`, `rating`, `country`/`countries` | read |  |
 | `load_more_reviews` | Loads more App Store review pages | read |  |
 | `get_review_data` | Reads one App Store review for a reply or complaint | read |  |
 | `fill_review_response` | Fills a reply draft on a review card | draft (user saves in ASO.dev) | open |
@@ -126,8 +126,8 @@ Release configuration: 108 tools. Effect: `read` changes nothing; `draft` stages
 | `edit_review_response` | Prepares an edited version of an existing reply | draft (user saves in ASO.dev) | open |
 | `submit_review_response` | Sends a reply to a review that has none | store (applies at once) |  |
 | `fill_and_submit_review_response` | Fills and sends a new reply | store (applies at once) |  |
-| `edit_and_submit_review_response` | Replaces a published reply with the edited text | store (applies at once) |  |
-| `report_review` | Submits a complaint about a review to Apple | store (applies at once) |  |
+| `edit_and_submit_review_response` | Replaces a published reply: deletes the existing reply, then submits the edited text | store (applies at once) |  |
+| `report_review` | Submits a complaint to Apple (`concernType`: `Offensive_Content`, `Off_Topic`, `Spam`, `Other`); needs an App Store Connect web session in ASO.dev | store (applies at once) |  |
 | `get_google_reviews_data` | Reads Google Play reviews, with the same filters | read |  |
 | `load_more_google_reviews` | Loads more Google Play review pages | read |  |
 | `get_google_review_data` | Reads one Google Play review | read |  |
@@ -226,7 +226,7 @@ Release configuration: 108 tools. Effect: `read` changes nothing; `draft` stages
 | `create_nomination` | Creates a nomination draft in App Store Connect without submitting it | store (applies at once) |  |
 | `fill_nomination` | Fills the nomination form | draft (user saves in ASO.dev) | open |
 | `get_game_center_data` | Reads leaderboards, achievements, activities and challenges | read |  |
-| `fill_game_center_localizations` | Stages Game Center names and descriptions per locale | draft (user saves in ASO.dev) | open |
+| `fill_game_center_localizations` | Stages Game Center names and descriptions per locale (name 30, descriptions 120, score suffixes 15 characters); creates missing locales | draft (user saves in ASO.dev) | open |
 
 #### Apple Analytics measurements (4)
 
@@ -249,13 +249,13 @@ Debug builds add `get_project_context` (read the per-app MDX context and brand) 
 ### Common arguments
 
 - `pageId`: optional; omit to use the open screen or selected app.
-- `locales`: the locale keys returned by the matching read (Apple editor enum names such as `EN_US`, Google Play codes such as `en-US`); `["all"]` where a tool supports it.
+- `locales`: the locale keys returned by the matching read (Apple editor enum names such as `EN_US`, Google Play codes such as `en-US`); `["all"]` where a tool supports it. Apple `bulk_fill` data keys match case-insensitively with `-` and `_` treated alike, so `en-US` and `EN_US` address the same locale. Game Center tools use App Store codes such as `de-DE`.
 - `fields`: field names to read or fill; omit to read all supported fields.
 - `asoOnly`: Apple metadata read limited to title, subtitle and keywords.
 - `reviewId`: optional for review tools; omit to use the active review card. Submit, edit-and-submit and report tools work with the reviews screen closed when `reviewId` is passed.
 - `unansweredOnly`, `badRatingOnly`, `maxRating`: review list filters.
 
-Apple localization fields: `title`, `subtitle`, `description`, `promotionalText`, `whatsNew`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl`, `privacyChoicesUrl`, `privacyPolicyText`, `keywords` (array of strings). App Store Connect does not accept `whatsNew` for the first version; `bulk_fill` reports it in `skippedFields`.
+Apple localization fields: `title`, `subtitle`, `description`, `promotionalText`, `whatsNew`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl`, `privacyChoicesUrl`, `privacyPolicyText`, `keywords` (one comma-separated string; an array would be written as its text form). App Store Connect does not accept `whatsNew` for the first version; `bulk_fill` reports it in `skippedFields`.
 
 ### Direct HTTP endpoints
 

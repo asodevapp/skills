@@ -75,6 +75,14 @@ Target audience: adults with stress and inconsistent sleep.
 Return metadata per locale with App Name, Subtitle, Keyword Field, and notes on cultural/search differences.
 ```
 
+### Game Center Localization
+
+```text
+Our game has 12 achievements and 3 leaderboards in English only. Localize their names,
+descriptions and score suffixes into de-DE, fr-FR and ja for the open Game Center screen.
+Keep hidden achievements vague, show me the table with character counts, then stage it.
+```
+
 ## Keywords and Competitors
 
 ### Keyword Research From Scratch
@@ -95,6 +103,14 @@ Create a coverage plan for App Name, Subtitle, iOS Keyword Field, Google Play Sh
 Prioritize relevance first, then search demand and difficulty.
 ```
 
+### Tag Keyword Decisions in ASO.dev
+
+```text
+After the research, tag the shortlisted keywords in ASO.dev: Primary, Secondary, Long-tail
+and Avoid, with the market in the tag name. Reuse existing tags if they match.
+Show the plan first; do not replace tags that are already on those keywords.
+```
+
 ### Competitor Analysis
 
 ```text
@@ -113,6 +129,14 @@ Audience: busy adults learning Spanish.
 
 Plan the first 8 screenshots, with the first 2-3 focused on conversion.
 Include overlay copy, visual direction, localization notes, and App Preview first-3-second hook.
+```
+
+### App Icon
+
+```text
+Our habit tracker icon blends in with the top Health & Fitness apps. Read the ASO.dev App Icon
+Generator, generate three distinct square concepts in our green palette, show them small on light
+and dark backgrounds next to the competitors, and put the one I choose into the generator.
 ```
 
 ### In-App Event
@@ -148,6 +172,21 @@ Highlight what is new, editorial angle, audience, accessibility, localization, a
 ```text
 Analyze this reviews export and create a review health report.
 Group sentiment themes, identify product issues, draft reply templates, and suggest rating-improvement actions.
+```
+
+### Reply to Unanswered Reviews
+
+```text
+Find unanswered 1-2 star App Store reviews from the US and Germany for the selected app.
+Draft replies in the reviewer's language, validate them, and stage them in ASO.dev.
+Do not send anything. Flag any review that looks like spam for a possible complaint.
+```
+
+### Send and Fix Published Replies
+
+```text
+Send the approved replies for reviews 123 and 456. Our published reply on review 789 has the
+wrong support email: replace it, then read the review again to confirm the new reply is live.
 ```
 
 ### Launch Readout

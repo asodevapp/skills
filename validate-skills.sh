@@ -6,6 +6,9 @@ require "json"
 require "yaml"
 require "pathname"
 
+# Skill files are UTF-8; do not depend on the shell locale (LANG may be unset).
+Encoding.default_external = Encoding::UTF_8
+
 skill_dirs = Dir["skills/*"].select { |path| File.directory?(path) }.sort
 abort "No skill directories found." if skill_dirs.empty?
 

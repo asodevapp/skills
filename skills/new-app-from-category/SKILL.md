@@ -56,6 +56,21 @@ Ask for these before creating anything, and repeat them back for confirmation:
 
 Without Data MCP: ask for an ASO.dev export of the competitors' keywords (Spy or Keywords) and continue from the file.
 
+### 2a. ASO analysis of the niche (Data MCP)
+
+Before the creation gate, turn the research into a go, narrow or stop recommendation. Use the rows already paid for and add calls only within the budget.
+
+| Signal | How to read it | Source |
+|---|---|---|
+| Who holds the key terms | Count distinct apps across the top 10 of the 2-3 key terms. The same few apps on every term means a concentrated niche | `getCollectedKeywordSearchResults` from step 2 |
+| Incumbent strength | Rating and rating count of those apps | Step 1 summaries, or `queryAppSummary` (1 credit each) |
+| Listing fit of the top 10 | How many of them name the theme in the title or subtitle. Few exact matches leave room for a focused title | Chart metadata, `queryAppSummary` |
+| Demand | Popularity of the shortlist with its `popularity_date` | `getKeywordPopularityMetricsLatest` from step 2 |
+| Shared vocabulary | Terms where several competitors rank | Merged rankings from step 2 |
+| Unmet needs | Repeated complaints in the competitors' 1-2 star reviews, usable as positioning | `queryAppReviews` with `ratings: [1, 2]` (9 credits per 100) |
+
+A competitor's growing keyword shows that its rank improved. It does not show that searches for the term grew. Give the recommendation with its evidence, the positioning it implies for the title and subtitle, and what was not checked. Show it before the creation gate in step 3.
+
 ### 3. App setup (Console MCP)
 
 1. Make sure the user has signed in to Developer Portal in ASO.dev.
@@ -70,7 +85,7 @@ Without Data MCP: ask for an ASO.dev export of the competitors' keywords (Spy or
 
 1. `create_apple_app` does not select the new app in ASO.dev, and no MCP tool sets the category. Ask the user to refresh the app list, open the new app's metadata editor and choose the primary category in the **Category** field.
 2. `get_editor_data` to confirm the right app and see empty fields. Use the locale keys it returns (for example `EN_US`) in validation and fills.
-3. Draft for the primary locale: title (30), subtitle (30), keywords (100, comma-separated, no spaces after commas, no words repeated from title or subtitle, no plurals of the same word), promotional text (170), description. Keep the brand in the title. Use the shortlisted terms by priority: strongest relevance and popularity in title and subtitle, the rest in keywords.
+3. Draft for the primary locale: title (30), subtitle (30), keywords (100, comma-separated, no spaces after commas, no words repeated from title or subtitle, no plurals of the same word), promotional text (170), description. Keep the brand in the title. Use the shortlisted terms by priority: strongest relevance and popularity in title and subtitle, the rest in keywords. Keep a placement table for the shortlist: term, field, and the step 2 evidence behind it (competitors ranking, popularity and date). It is the baseline for the first rank check after release.
 4. `validate_ai_companion_data` with target `appMetadata` on the complete candidate for the locale; fix blocking issues and review duplicate-term warnings.
 5. Show the draft with character counts and which competitor insight each choice comes from.
 6. **Approve**, then `bulk_fill` with `confirmApply: true`. If it returns `screen_required`, ask the user to open the editor.
@@ -78,7 +93,7 @@ Without Data MCP: ask for an ASO.dev export of the competitors' keywords (Spy or
 
 ### 5. After release
 
-Offer to add the chosen keywords to tracking with `updateKeywordList` (1 credit) once the app is live, and to re-run step 2 in 30 days.
+Offer to add the chosen keywords to tracking with `updateKeywordList` (1 credit) once the app is live, and to re-run step 2 in 30 days. At that point, compare the placement table with `getAppKeywordRankingsCurrent` for the same terms (half price for an app in the owner's active projects) and read the live fields with `get_editor_data` (`asoOnly: true`). Terms that are placed but still unranked go to `keyword-coverage` for a second look.
 
 ## Output
 
@@ -91,12 +106,21 @@ Credits used: <n> (balance after: <n>)
 
 ## Competitors
 | Chart position | App | Subtitle | Rating | Why it was chosen |
+|---:|---|---|---:|---|
+
+## Niche read
+| Signal | Observation | Source and date |
+|---|---|---|
+
+Recommendation (go / narrow the theme / stop) and why:
 
 ## Keyword shortlist
 | Keyword | Competitors ranking | Growing in | Popularity | Where it goes |
+|---|---:|---|---:|---|
 
 ## Draft metadata (<locale>)
 | Field | Text | Length |
+|---|---|---:|
 
 ## Done in App Store Connect
 - Bundle ID:

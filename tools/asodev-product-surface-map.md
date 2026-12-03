@@ -22,7 +22,10 @@ Match the task to the source that owns the data. The Console and Data MCP contra
 | Screenshots and Videos | `screenshot-brief`, `cpp-ppo-pages`, `figma-json-localization` | Briefing, ordering, bulk folder upload, localized media sets, device/file detection, uploader readiness, CPP/PPO assets. |
 | Figma screenshot JSON localization | `figma-json-localization`, `localization-cross-localization` | Localize screenshot JSON for the requested store locales while preserving template tags and structure. |
 | PPO / CPP | `cpp-ppo-pages`, `apple-search-ads-intelligence`, `screenshot-brief` | PPO default-page A/B tests; CPP direct-link campaign pages with localized promo text, screenshots/videos, keyword tags, analytics, and ad/keyword alignment. |
-| Reviews | `reviews-ratings` | Replies, reports/complaints, CSV review analysis, sentiment, feature-request mining, rating strategy. |
+| Reviews | `reviews-ratings`, `review-replies` | Replies (staged, sent, edited), reports/complaints, CSV review analysis, sentiment, feature-request mining, rating strategy. |
+| App Icon Generator | `app-icon-generator`, `cpp-ppo-pages`, `google-play-listing-experiments` | Select a generated logo as the source, resize for Apple, Android and web targets, export bundles; icon tests through PPO or Play experiments. |
+| Keywords Color | `keyword-research`, `keyword-coverage` | Project color tags on exact keywords, workspace-wide or per app (`syncByApp`). |
+| Game Center | `localization-cross-localization` | Leaderboard, achievement, leaderboard set, activity and challenge localizations staged for Save in ASO.dev. |
 | Measurements | `app-analytics` | Metrics, release markers, before/after analysis. |
 | ASO Check / App Info / Global Overview | `aso-audit`, `competitor-analysis` | Full ASO health and country/localization diagnostics. |
 | Changelog / Timeline | `aso-audit`, `app-analytics`, `competitor-analysis` | Historical metadata, screenshots, icons, releases, ranking context. |

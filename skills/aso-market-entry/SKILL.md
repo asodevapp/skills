@@ -16,6 +16,21 @@ Identify the decision (which store and country to launch in, or how to adapt for
 - **Google Play.** Start with the named Play market, localized competitor listings, and any Play Console traffic or search-term export for the publisher's app. Use package names for competitor identity. For a market with no existing traffic, record the unanswered demand question and propose a small acquisition or listing test. Do not infer Play search volume from Apple popularity or an own-app traffic report.
 - For both stores, verify that the app itself supports the language, feature or purchase the listing would promise. Surface gaps that affect the launch decision, such as a translated listing that would send buyers into an unsupported onboarding flow.
 
+## ASO analysis: compare candidate markets
+
+Fill one row per store and country from the same term set, so the markets are compared on the same basis.
+
+| Column | Apple evidence (ASO.dev Data MCP) | Google Play evidence |
+|---|---|---|
+| Demand | Popularity of native-language terms with dates (`getKeywordPopularityMetricsLatest`) | Play Console search terms for the existing app, otherwise unknown |
+| Who serves the intent | Distinct apps in the top 10 across the terms (`getCollectedKeywordSearchResults`) | Dated search observations by package |
+| Incumbent strength | Rating and rating count per competitor (`queryAppSummary`) | Public listing |
+| Localization gap | Top-10 apps whose title and subtitle are not in the local language | The same, from localized listings |
+| Current footprint | The app's ranked terms and category rank in that storefront, if it is already live there | Country rows in the acquisition report |
+| Product readiness | UI language, features, payment and price for the market | Same |
+
+Then read the owned listing for that market with Console MCP. `get_editor_data` with the target `country` shows which locales are indexed there and what they contain. `get_google_editor_data` shows the Play language that would serve it. An existing footprint with an empty or untranslated locale is usually the cheapest first move. Name the weakest column for the recommended market and the evidence that would reverse the choice.
+
 ## Choose a market and prepare the listing
 
 For each viable store and country, give the strongest local evidence, one competing promise, a user need the app actually meets, missing evidence, and the cost or work required to serve it. Recommend a first market or a bounded test and explain what outcome would change that decision.

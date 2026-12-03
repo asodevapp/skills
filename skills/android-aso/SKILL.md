@@ -21,6 +21,20 @@ Identify the package, target country and Play language, listing (main or custom)
 
 ASO.dev Data MCP's keyword rankings, movers and popularity tools use iOS App Store data. For a Play-only task, use Play evidence. With limited evidence, label a candidate as a hypothesis and explain which Play report would test it. An iOS popularity score cannot stand in for an Android metric.
 
+## ASO analysis: audit the Play listing
+
+| Area | Check | Evidence |
+|---|---|---|
+| Text relevance | For each core query, where it appears naturally: title, short description, first paragraph, later text or nowhere. Flag repetition that hurts reading | Console MCP `get_google_editor_data` |
+| Locale coverage | Languages of the main acquisition countries are present. Text identical to the default language is untranslated | Editor locales against the Play Console country report |
+| Graphics | Per locale: feature graphic, screenshot count per device type, localized or default assets | `get_google_media_data` for the matched listing ID |
+| Funnel | CTR by country, traffic source and, where exposed, search term, against the listing those visitors saw | Play Console export |
+| Reputation | Rating by country and device type, low-star themes, unanswered reviews | Play Console ratings, `get_google_reviews_data` (recent reviews only) |
+| Technical quality | Crash and ANR rates against Google's bad-behavior thresholds, which can reduce a title's visibility | Android vitals in Play Console |
+| Listings and tests | Custom listings with their targeting, and the last experiment result | Play Console |
+
+Report each finding by package, listing, locale and field, with its source and date. Data MCP measures nothing on Play. If the same product has an iPhone app, its Data MCP ranked terms can suggest vocabulary to test, labeled as an iOS hypothesis. Turn confirmed findings into a main-listing diff for `bulk_fill_google`, or into a change list for Play Console.
+
 ## Turn evidence into listing copy
 
 - **Title, 30 characters.** Use the real brand and a distinguishing descriptor where it helps the reader identify the app. Keep promotional claims, ranking claims and unrelated keywords out of the title.

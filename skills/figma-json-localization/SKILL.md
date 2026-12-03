@@ -1,6 +1,6 @@
 ---
 name: figma-json-localization
-description: "Localize Figma or ASO.dev screenshot JSON for specified App Store and Google Play locales while preserving its schema, template tags, length limits and layout constraints."
+description: "Localize Figma or ASO.dev screenshot JSON for specified App Store and Google Play locales while preserving its schema, template tags, length limits and layout constraints. Can also review the captions against the listing's locales, message and local vocabulary."
 metadata:
   version: 1.2.1
 ---
@@ -65,6 +65,21 @@ Identify the message format from its schema or examples before processing braces
 - Preserve capitalization patterns only when they are part of the brand or design.
 - For languages with longer text, produce concise alternatives rather than overflowing.
 - Flag terms with uncertain meaning or unverified UI wording. Check layout risks such as RTL text with embedded LTR values and scripts that wrap without spaces.
+
+## ASO analysis of the caption set
+
+Screenshot captions are conversion copy for a specific listing. When the user asks for a review as well as a translation, check the file against the listing it will sit beside.
+
+| Check | How |
+|---|---|
+| Locale coverage | Compare the file's locales with the listing's locales from Console MCP `get_editor_data` or `get_google_editor_data`. List listing locales with no captions and caption locales with no listing |
+| Untranslated strings | Target strings identical to the source, outside brand and product names |
+| Message match | The first scene states the same main benefit as the locale's title and subtitle, or its Play short description |
+| Vocabulary | Captions use the term the locale's metadata uses for the same feature. Where research exists, prefer the local term chosen in `keyword-research` over a literal translation |
+| Length risk | Target length against the declared limit and against the source length |
+| Local formats | Currency, dates, numbers and names shown in captions fit the market |
+
+ASO.dev Data MCP can ground a wording choice on the App Store: `getKeywordPopularityMetricsLatest` compares two candidate local terms in the target storefront (6 credits each at snapshot prices). Report findings by key path and locale, separate from the translated JSON. Leave changes to the listing fields to `metadata-editor`.
 
 ## QA
 

@@ -30,6 +30,16 @@ This calendar is a planning source, not MCP and not the ASO.dev product API.
 7. Work backward from the local start time through review, translation, creative production and rollout. Plan the end time and identify the release, review and owner for restoring the original copy and assets. Treat lead times as estimates.
 8. Capture the baseline using Console MCP `get_editor_data` or `get_google_editor_data`, or a listing export. `in-app-events` and `google-play-promotional-content` can help prepare the campaign for the respective store. A calendar plan does not schedule a store promotion or a rollback.
 
+## ASO analysis: read a seasonal change
+
+| Phase | Evidence | Decision it supports |
+|---|---|---|
+| Before | Baseline fields from Console MCP `get_editor_data` or `get_google_editor_data`. Current ranks of the seasonal terms and of the evergreen terms they would displace, from ASO.dev Data MCP `getAppKeywordRankingsCurrent`. Last year's acquisition by source for the same window, if the owner has it | Whether the swap risks more than it can gain |
+| During | Ranks of both term groups on matched days (`getAppKeywordRankingsHistory`). A latest popularity reading for the seasonal term beside its historical average (`getKeywordPopularityMetricsLatest`, `getKeywordPopularityMetricsAverage`; 6 and 60 credits at snapshot prices) as a dated signal of elevated demand | Hold, extend or revert early |
+| After | Ranks of the restored evergreen terms, acquisition for the window against the matched baseline, and concurrent ads, events or featuring | Repeat, change or drop next year |
+
+For every seasonal term placed in an indexed field, name the term it displaced, that term's rank before the swap and the date it returns. Take the popularity reading during the window, because a past week cannot be reconstructed later. Write the outcome with its dates into the project context, so the next plan starts from evidence.
+
 ## Seasonal ASO principles
 
 - Seasonal rankings are competitive and time-sensitive.

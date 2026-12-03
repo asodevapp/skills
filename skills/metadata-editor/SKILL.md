@@ -20,6 +20,22 @@ Write App Store and Google Play metadata that balances search visibility, conver
 6. Validate each merged locale record with `validate_ai_companion_data` using `appMetadata` or `googleMetadata` and `data.localizations`.
 7. When authorized to stage the draft, send only the changed fields and requested locales with `confirmApply: true` to `bulk_fill` or `bulk_fill_google`. Verify the locale-by-field result and report `fallbackLocales`, `skippedFields` or `skippedInfoOnlyLocales` and inspect the actual field values. Use the exact existing locale keys because the Apple editor can resolve an unsupported regional variant to a different localization. Store saving and submission are separate actions.
 
+## ASO analysis before a rewrite
+
+Diagnose the current fields before drafting. For the App Store, join the owned fields (Console MCP `get_editor_data` with `asoOnly: true` and the target `country`) with rank evidence for the same storefront: ASO.dev Data MCP `getAppKeywordRankingsCurrent` with the field's terms as `keywords`, and `getKeywordPopularityMetricsLatest` for a shortlist. Estimate the credits first. For Google Play, join `get_google_editor_data` with the Play Console search-term report.
+
+| Current state of a term | Reading | Typical proposal |
+|---|---|---|
+| In a field and ranked in the top 10 | Working | Keep its tokens in place |
+| In the keyword field, ranked lower | Relevant but weakly placed | Test it in the subtitle or title, if it fits the positioning |
+| In a field, checked and unranked | Low relevance or strong competition | Candidate to replace, unless the field changed recently |
+| Ranked but in no field | Ranking through other tokens or signals | Decide whether explicit coverage is worth the space |
+| In the target set, absent and unranked | Gap | Add by priority |
+
+Record per field as well: the share of the title used by the brand, title words repeated in the subtitle or keyword field, unused keyword bytes, and whether the first lines of the description state the main benefit.
+
+For every token a draft removes, list the ranked terms that depend on it with their current ranks. Save the pre-change ranks with their date and note the release date. Afterwards compare matched days with `getAppKeywordRankingsHistory`. A rank change after the release is an observation. Check ads, featuring and seasonality before calling it an effect.
+
 ## Quality gate
 
 - Recommended fields must be copy-paste ready: no placeholders, no unresolved brackets, exact character counts, and platform-specific limits respected.
@@ -153,6 +169,10 @@ Target keywords:
 | Locale | Field | Issue | Fix |
 |---|---|---|---|
 
+## Rank evidence
+| Term | Locale and field | Rank and date | Popularity | Decision (keep, move, replace, add) |
+|---|---|---:|---:|---|
+
 ## Recommended metadata
 ### locale-code
 | Field | Recommended | Length and unit | Keywords covered | Rationale |
@@ -173,6 +193,7 @@ Target keywords:
 ## Validation
 - Field limits (characters, except Apple keywords in UTF-8 bytes including commas):
 - Keyword duplication:
+- Ranked terms removed or moved (term, rank, date):
 - Keyword research source:
 - Unsupported claims:
 - URLs/privacy/legal unchanged:

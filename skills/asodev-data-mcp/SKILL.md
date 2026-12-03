@@ -29,6 +29,22 @@ Keyword ranks, popularity, search and tracked terms cover the iPhone App Store. 
 
 For Apple Ads analysis, use organic ranks and search popularity as context for the same term and storefront. Get advertiser spend, taps, attributed installs and bid settings from the advertiser's Apple Ads data. Competitor ad observations and slot-specific Share of Voice come from ASO.dev Ads Intelligence reports. Neither a paid auction nor its winner can be recovered from an organic results page.
 
+## ASO analysis from the returned rows
+
+Derive these measures from the rows. None of them is a traffic or download estimate. State the app ID, storefront, `platform: "ios"`, observation dates, number of distinct terms and credits charged.
+
+| Measure | How to compute | Read it as |
+|---|---|---|
+| Rank distribution | From `getAppKeywordRankingsCurrent` without `keywords`, count distinct terms per rank bucket (default 1–3, 4–10, 11–50, deeper). Report `selection.total_keywords` and `selection.is_limited` | Breadth of visibility. Compare buckets between two dated runs |
+| Brand and non-brand split | Tag terms that contain the app's brand tokens | Non-brand terms in the top 10 show discovery beyond people who already know the app |
+| Momentum | `getAppKeywordRankingsMovers` for `growing` and `falling` with the same `period_days` and `limit` | Direction among terms ranked on both boundary days. Newly gained or fully lost terms need current or history rows |
+| Demand context | `getKeywordPopularityMetricsLatest` for a relevant shortlist | Relative popularity per term. Do not add scores together or convert them to searches |
+| Share of top-ten slots | `getCollectedKeywordSearchResults` for a fixed term set. Divide each app's appearances by the slots returned | A sample share for that term set and date |
+| Category position | `getAppRankingsHistory` for the same dates | Chart trend beside the keyword trend, kept as a separate series |
+| Rank change around a release | `getAppKeywordRankingsHistory` for matched days before and after | Observed, checked-but-unranked and missing days, counted separately |
+
+Then connect the result to the metadata. Read the owned fields with ASO.dev Console MCP `get_editor_data` (`asoOnly: true`, the same storefront through `country`) and mark each term as present in the title, subtitle or keyword field, or absent. A ranked term missing from the fields and a field term with no rank are both findings for `keyword-coverage` or `metadata-editor`. For a competitor, `queryAppSummary` shows the public title and subtitle only.
+
 ## Work within the requested budget
 
 - `getAccountUsage` is free. For a multi-call report, use `dry_run: true` with the actual arguments to estimate the upper reservation. Respect the remaining budget including discovery, pages and follow-up calls. A dry run returns an estimate. Check the actual call for observations, input errors or a completed list change.

@@ -23,6 +23,24 @@ App Store Connect's **App Store Search** source includes search results ads. A r
 
 For a brand campaign, a low reported CPA can coexist with strong organic visibility. To test incremental acquisition, define the unit of comparison, eligible market and primary outcome (such as total first-time downloads). Use a credible control or a preplanned holdout where feasible. Check prior trends, releases, other media, attribution lag and cross-market differences. Report the uncertainty when a controlled comparison is unavailable.
 
+## ASO analysis: decompose the change
+
+1. **Split by source first.** Read search, browse and referrer sources separately. Listing text mostly acts on search, charts and featuring on browse, and campaigns on referrers.
+2. **Find the step that moved.** Compare impressions, product page views and downloads for the same source, country and period. On the App Store people can download from search results without opening the page, so page views do not bound downloads.
+3. **Check the mix.** If the rate inside each country or source is stable while the blended rate moved, the mix changed.
+4. **Join the market side.** For the same storefront and dates, ASO.dev Data MCP `getAppKeywordRankingsHistory` shows ranks for the core terms and `getAppRankingsHistory` the category position.
+5. **Join the owned side.** Console MCP `get_editor_data` or `get_google_editor_data` shows the current fields. The change log or release notes show which fields changed and when. `get_reviews_data` or `get_google_reviews_data` adds the low-star themes of the period.
+
+| Observation in comparable segments | Check next |
+|---|---|
+| Search impressions fell, tracked ranks held | Demand for the core terms, storefront mix, Apple Ads coverage, and whether the tracked set represents the terms that bring traffic |
+| Tracked ranks fell after a listing release | Tokens removed or moved in that release. Hand the diff to `metadata-editor` |
+| Impressions held, conversion fell | Rating and recent reviews, creative changes, competitors now shown in the same results |
+| Browse downloads spiked | Chart position (`getAppChartHourlyHistory`) and featuring dates |
+| Conversion moved together with the source mix | Mix shift, before any conclusion about creative |
+
+Where the report has no search-term dimension, ranks and Apple Ads search terms are proxies for the queries that drive traffic. Label them as proxies.
+
 ## Workflow
 
 1. Identify the question: conversion drop, install growth, revenue change, retention, experiment result, review/rating movement, or release impact.

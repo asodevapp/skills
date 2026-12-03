@@ -33,6 +33,21 @@ Credits are a snapshot from `tools/asodev-public-api.md`; current estimates and 
 
 The App Store keyword field of a competitor is not public; infer coverage from ranked keywords and say so.
 
+## ASO analysis: quantify the gap
+
+Compute these from the rows already collected, for one storefront and date.
+
+| Measure | How | Use |
+|---|---|---|
+| Keyword overlap | From each app's ranked set (`getAppKeywordRankingsCurrent`): terms shared, terms only the competitor ranks for, terms only we rank for | Size of the gap and of the defended ground |
+| Consensus gaps | Relevant terms where several competitors rank in the top 10 and we are unranked | Strongest metadata candidates |
+| Top-ten share | Each app's appearances across the top 10 of the target term set (`getCollectedKeywordSearchResults`), divided by the slots returned | Who owns the intent in this sample |
+| Momentum | Counts of growing and falling terms per competitor (`getAppKeywordRankingsMovers`, same period and limit) | Who is gaining |
+| Listing changes | Dated `queryAppSummary` snapshots, or an ASO.dev Changelog export, compared for title, subtitle and release changes | What a competitor changed before it moved |
+| Reply behavior | Share of low-star reviews with a reply (`queryAppReviews` with `has_reply`), with sample sizes | Reputation practice to match or beat |
+
+Then place the gaps against the owned metadata. Console MCP `get_editor_data` (`asoOnly: true`, the same storefront through `country`) shows whether each consensus term is already in the title, subtitle or keyword field. A term that is covered but unranked needs a different fix from a term that is absent. Pass absent terms to `keyword-coverage` and placement questions to `metadata-editor`, each with its evidence row.
+
 ## Workflow
 
 1. Define the market: platform, country, locale, category, and target audience.
@@ -66,9 +81,13 @@ Sources:
 | App | Main promise | Audience | Differentiator | Weakness |
 |---|---|---|---|---|
 
+## Gap measures
+| Measure | Value | Storefront and date | Sample or term set |
+|---|---|---|---|
+
 ## Keyword gaps
-| Keyword/cluster | Competitors ranking | Our status | Opportunity | Next step |
-|---|---|---|---|---|
+| Keyword/cluster | Competitors ranking | Our rank and date | In our fields | Opportunity | Next step |
+|---|---|---:|---|---|---|
 
 ## Creative gaps
 | App | First-screen message | Proof | Visual pattern | Idea to test |

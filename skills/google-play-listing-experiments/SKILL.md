@@ -23,6 +23,16 @@ Specify the targeting rule that Play Console supports for this app (for example 
 4. For results, transcribe the control, variant, reporting window, estimate, interval and Play's status. Raw totals with unequal traffic splits cannot identify the better variant. If Play asks for more data, retain the control and report what evidence is still needed. A draw can support choosing the cheaper asset but does not establish an uplift.
 5. Deliver the specific keep, apply or continue recommendation, the evidence and the affected listing. Applying a winner is a separate publishing decision.
 
+## ASO analysis: pick the test and read it in context
+
+- **Find the loss.** In the Play Console listing report, compare CTR by country, traffic source and listing for the same period. A large audience with a rate below the app's other segments is a candidate, not a proven fault. Check the audience mix first.
+- **Find the hypothesis.** Match what search visitors look for (search-term rows where exposed) with what the first screenshot, feature graphic and short description say. Use Console MCP `get_google_editor_data` for the main text, `get_google_media_data` for the assets and `get_google_reviews_data` for the words users use and the expectations the listing missed.
+- **Check feasibility.** Use Play's own duration estimate for the eligible traffic. Skip a test that cannot finish in a period free of major campaigns.
+- **Keep a log.** Listing, locale, element, hypothesis, dates, result with its interval, decision. Read the log before proposing a test, so a settled question is not repeated.
+- **After applying.** Compare the same metric family, country and source for matched periods before and after, and report it as an observation. The experiment gave the causal estimate.
+
+A winning description applied in Play Console changes the main listing. Read `get_google_editor_data` again afterwards, so later metadata drafts start from the published text. ASO.dev Data MCP has no Play data to add to these steps.
+
 ## Working with ASO.dev
 
 For the selected app, Console MCP's `get_google_editor_data` supplies the main listing’s text for reference. For a custom listing or experiment, use its actual Play Console listing, settings and result export or screenshot. The published Console tool catalog has no experiment creation, assignment, results or winner-application tool. Reserve `bulk_fill_google` for the main listing. Enter custom listing copy and experiment variants in their own Play Console screens. Data MCP has no Play keyword-rank or experiment-results dataset. If only a brief is available, return a ready-to-enter test plan with missing inputs identified.

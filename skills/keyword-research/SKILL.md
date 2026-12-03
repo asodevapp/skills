@@ -55,9 +55,37 @@ Difficulty, total app count and suggestions are not in the Developer API; use AS
 3. Collect the source-specific evidence above and leave unavailable columns blank.
 4. Cluster terms by intent, not just word similarity.
 5. Mark avoid terms: irrelevant, trademarked, deceptive, adult/sensitive, too broad, or low-converting.
-6. Select a target set and hand it to `keyword-coverage` or `metadata-editor`.
+6. Qualify the candidates (see the ASO analysis section below), select a target set and hand it to `keyword-coverage` or `metadata-editor`.
+7. On request, label the result in ASO.dev with keyword color tags (below) and add approved terms to tracking with Data MCP `updateKeywordList`.
 
 When starting from scratch, choose a small seed set spanning the app’s main intents. Size the competitor sample to the market, available evidence and credit budget. Record when to revisit seasonal terms or release-sensitive findings.
+
+## ASO analysis: qualify each candidate
+
+Before a term enters the target set, read its results page, the app's position and the app's own fields.
+
+1. **Results page.** `getLatestKeywordSearchResults` or `getCollectedKeywordSearchResults` for the storefront. Note how many of the top ten belong to one brand (a navigational query), how many name the term in the title or subtitle, and their rating counts. Join `queryAppSummary` (1 credit per app) when the rows lack those fields.
+2. **Own position.** `getAppKeywordRankingsCurrent` with the candidates as `keywords`. Keep unranked and missing apart.
+3. **Own fields.** Console MCP `get_editor_data` (`asoOnly: true`, the same `country`) shows whether the term's tokens are already in the title, subtitle or keyword field.
+
+| Position and fields | Class | Next step |
+|---|---|---|
+| Top 10 | Defend | Keep its tokens and track it |
+| Ranked below the top 10, tokens in a weak field or split across fields | Within reach | Strengthen placement through `keyword-coverage` |
+| Unranked, tokens absent, relevant, results not dominated by one brand | Gap | Add by priority |
+| Unranked although the tokens are present | Hard or weakly relevant | Check relevance and the results page before giving it more space |
+| Brand or navigational results | Avoid for metadata | Consider only for a paid evaluation |
+
+The rank buckets are defaults to agree with the user. Record the date, storefront and credits of each step, so the set can be checked again after the metadata release.
+
+## Label clusters with keyword color tags
+
+Color tags make the research visible on ASO.dev keyword screens: one tag per cluster or decision, for example `Primary`, `Secondary`, `Long-tail`, `Seasonal`, `Avoid`. Tags belong to the active ASO.dev project and attach to the exact keyword text; check `syncByApp` (workspace-wide or per-app keyword lists) before assuming the scope. Assignments have no country dimension, so include the market in the tag name when decisions differ by country. Tagging is not tracking: use `updateKeywordList` (Data MCP) to start rank tracking.
+
+1. `get_keywords_color_data` with the shortlisted `keywords` to see existing tags (works with the Keywords Color screen closed).
+2. Propose tag names, colors (`colorHex`, for example `#FF9500`) and assignments; get approval. Optionally validate with `validate_ai_companion_data` target `keywordsColor`.
+3. Reuse matching tags; otherwise `create_keywords_color_tag` (it can assign `keywords` at creation). Assign the rest with `set_keywords_color_tags` (exact `keywords`, `tagIds` or `tagNames`, explicit `mode`: prefer `add`; `replace` overwrites all tags on those keywords). Each call needs `confirmApply: true` and changes ASO.dev data only.
+4. Read back and report which keywords received which tags. Details and rename/delete rules: `keyword-coverage`.
 
 ## CSV keyword analysis
 
@@ -109,8 +137,8 @@ CSV source:
 |---|---:|---:|---|---|
 
 ## Opportunities
-| Keyword | Intent | SAP/popularity | Difficulty | Rank | Competitors | Decision |
-|---|---|---:|---:|---:|---|---|
+| Keyword | Intent | SAP/popularity | Difficulty | Rank and date | In own fields | Competitors | Class | Decision |
+|---|---|---:|---:|---:|---|---|---|---|
 
 ## Avoid
 | Keyword | Reason |
@@ -124,6 +152,7 @@ CSV source:
 
 ## Next action
 - Add to tracked list:
+- Color tags (tag -> keywords):
 - Send to `keyword-coverage`:
 - Send to `metadata-editor`:
 - Use in CPP/PPO or Apple Ads:

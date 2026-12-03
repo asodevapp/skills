@@ -3,16 +3,16 @@
   "owner": {
     "name": "ASO.dev"
   },
-  "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, reviews, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
+  "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, app icons, reviews and replies, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
   "version": "1.2.1",
   "metadata": {
-    "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, reviews, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
+    "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, app icons, reviews and replies, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
     "version": "1.2.1"
   },
   "plugins": [
     {
       "name": "asodev-skills",
-      "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, reviews, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
+      "description": "ASO.dev skills for App Store and Google Play optimization, including keyword research, Apple Ads campaign planning and performance, competitor research, localized listings, creative experiments, app icons, reviews and replies, promotional content, pricing and subscriptions. Includes guided wizards for a new app from category leaders and a quick app check. Use Console MCP for connected store workflows and Data MCP for App Store research.",
       "source": "./",
       "author": {
         "name": "ASO.dev",

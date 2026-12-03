@@ -17,6 +17,19 @@ Use this for high-level app monetization strategy. Use `subscription-lifecycle` 
 4. Connect one observed bottleneck to one experiment. For a listing with strong acquisition but weak paid activation, compare what the listing promises, what the app delivers and which eligible users reached the paywall before proposing a price change. Specify the decision metric, comparison group and a refund or retention guardrail.
 5. Return strategy and a store-specific implementation handoff. A pricing recommendation or copy draft carries no authorization to change a store product.
 
+## ASO analysis: monetization signals in the store
+
+| Signal | Evidence | Reading |
+|---|---|---|
+| Listing promise against the paywall | Console MCP `get_editor_data` / `get_google_editor_data`, the product reads above and paywall screenshots | Features presented as free that sit behind payment lead to low-star reviews |
+| Price and paywall complaints | `get_reviews_data`, `get_google_reviews_data`. Give the share of low-star reviews with this theme and the sample size | Whether the objection is the price, the timing or unclear terms |
+| Competitor models | ASO.dev Data MCP `queryAppChartWithMeta` for the price and public in-app purchases of category leaders | Which models the category uses. Not what they earn |
+| Free and grossing positions | `queryAppChart` for the category's free and grossing charts, `getAppRankingsHistory` for the app | A rank comparison only. It gives no revenue figure |
+| Competitor monetization complaints | `queryAppReviews` with `ratings: [1, 2]` for competitor IDs | Objections to avoid or to position against |
+| Outcome by acquisition source | The owner's revenue or cohort report by source, campaign or product page | Which traffic pays |
+
+Keep store signals and financial results apart. The first show positioning and objections. The second decide the experiment. When reviews show an expectation gap, correct the listing wording through `metadata-editor` before changing the price.
+
 ## Model selection
 
 | Model | Best for | Watch-outs |

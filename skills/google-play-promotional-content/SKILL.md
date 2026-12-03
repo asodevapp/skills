@@ -17,4 +17,16 @@ Return a Play Console draft with the internal name, content type, audience, coun
 
 ASO.dev Console MCP can read the main Google Play listing with `get_google_editor_data` for terminology. Its Apple `fill_app_event` tool targets App Store In-App Events. For a draft request, deliver the copy and assets for **Save as draft** in Play Console. Submission locks editing, so use the separate **Submit event** action only on a request to submit that event. Data MCP cannot supply Google campaign performance. With a Play report, quote the event, metric, date range and audience as reported. Separate card exposure and store actions from in-app participation or redemption, which require product data.
 
+## ASO analysis of promotional content
+
+| Check | Evidence |
+|---|---|
+| Inventory: content type, dates, countries, languages and status of past and scheduled items | Play Console Promotional content page or its export |
+| Coverage: targeted countries whose device languages have no translation, and weeks without content inside a planned campaign | The inventory against the listing languages from Console MCP `get_google_editor_data` |
+| Message match: tagline and description use the same feature names as the listing | Main listing text from `get_google_editor_data` |
+| Outcome: card exposure and store actions as reported, against a matched period without content | Play promotional-content report and the listing acquisition report |
+| Depth: participation or redemption inside the app | The owner's product analytics |
+
+Compare items of the same type, audience and length. Record each result with its dates in the project context, and state which content type to repeat, change or stop. ASO.dev Data MCP has no Play campaign data. For the App Store side of the same campaign, use `in-app-events`.
+
 [Create promotional content](https://support.google.com/googleplay/android-developer/answer/12932541?hl=en) · [Content quality guidelines](https://support.google.com/googleplay/android-developer/answer/12929944?hl=en) · [Measure promotional content](https://support.google.com/googleplay/android-developer/answer/12932124?hl=en)

@@ -14,6 +14,18 @@ Use the Developer API at `https://developer.aso.dev` for direct integrations. Lo
 3. Preserve `meta.request_id`, the actual `meta.usage`, snapshot dates and pagination. Distinguish rows, distinct keywords and missing observations. For current rankings with omitted keywords, reuse `meta.pagination.cursor_id` and advance the row offset. For collected search results reuse the first `meta.request_id` in the body’s `request_id` and advance the per-term app offset. Keyword lists take one-based `page` and `page_size`. Stop at the budget or last page.
 4. Inspect the error code for exhausted credit or permission limits. Honor `Retry-After` for rate limits. After an uncertain tracking-list write, read the affected list before retrying.
 
+## ASO analysis as a recurring report
+
+A scheduled report supports analysis only when its runs are comparable.
+
+- **Fix the frame.** One app ID, storefront and platform per series. Version the keyword set and the competitor IDs, and record the date each changed.
+- **Store observations.** Keep each row with its observation date, `meta.request_id` and run time. Store a checked-but-unranked result and a missing observation as different values.
+- **Typical series.** Ranks for the tracked set (`getAppKeywordRankingsHistory`), weekly gains and losses (`getAppKeywordRankingsMovers`), category rank (`getAppRankingsHistory`), competitor listing snapshots (`queryAppSummary`, compared with the previous run to detect title, subtitle, release or price changes) and new low-star reviews (`queryAppReviews` with `ratings` and a date window).
+- **Mark metadata changes.** The API cannot read the owned keyword field or the release history. Log each listing release date with the fields that changed, from the team or from an ASO.dev Console MCP `get_editor_data` snapshot taken at release, so rank changes can be read against it.
+- **Budget.** Estimate one run with `dry_run=true`, multiply by the schedule and compare with the key's monthly cap. Keyword rank operations cost half for apps in the owner's active projects.
+
+Report changes as observations against the previous comparable run. A rank change after a metadata release is a dated coincidence until ads, featuring and seasonality in the same window are checked.
+
 Operations, prices snapshot, limits and error codes: `tools/asodev-public-api.md`. The live OpenAPI wins over that snapshot. Do not invent endpoints, fields, permissions, limits or prices.
 
 | Need | Surface |

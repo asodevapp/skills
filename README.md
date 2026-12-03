@@ -162,6 +162,8 @@ All skills look valid.
 
 ## Skills
 
+Each skill carries an `ASO analysis` section: the checks for its surface, the ASO.dev Console MCP and Data MCP tools that supply the evidence, and the metadata change the finding leads to. `aso-audit` joins them into one audit.
+
 ### Tools and Integrations
 
 - [app-store-connect-mcp](skills/app-store-connect-mcp/SKILL.md) - ASO.dev Console MCP for Apple and Google Play. Discover available tools, read editor state and distinguish drafts from store writes.
@@ -203,6 +205,7 @@ All skills look valid.
 - [in-app-events](skills/in-app-events/SKILL.md) - In-App Event strategy, metadata, media direction, and localizations
 - [cpp-ppo-pages](skills/cpp-ppo-pages/SKILL.md) - CPP/PPO, A/B test plans, variants, and conversion test interpretation
 - [screenshot-brief](skills/screenshot-brief/SKILL.md) - screenshot sequence and creative copy
+- [app-icon-generator](skills/app-icon-generator/SKILL.md) - brief and generate an app icon, select it in the ASO.dev App Icon Generator, export icon sets and plan an icon test
 
 ### Apple Ads (Apple Search Ads / ASA)
 
@@ -213,6 +216,7 @@ All skills look valid.
 ### Reviews
 
 - [reviews-ratings](skills/reviews-ratings/SKILL.md) - review health, CSV review analysis, sentiment, feature requests, replies, complaint drafts, and rating strategy
+- [review-replies](skills/review-replies/SKILL.md) - stage, send or edit App Store and Google Play replies and report abusive App Store reviews through Console MCP
 
 ### Monetization
 

@@ -1,6 +1,6 @@
 ---
 name: in-app-purchases
-description: "Prepare localized Apple In-App Purchase or Google Play one-time product copy, confirm entitlements and regional availability, and stage supported changes with ASO.dev Console MCP."
+description: "Prepare localized Apple In-App Purchase or Google Play one-time product copy, confirm entitlements and regional availability, and stage supported changes with ASO.dev Console MCP. Also audits the purchase catalog for localization gaps, naming and consistency with the listing."
 metadata:
   version: 1.2.1
 ---
@@ -16,6 +16,22 @@ Use this skill for Apple IAPs and Google Play one-time products. For recurring p
 3. **Apple localization.** Show a field-by-locale diff for the exact product. With approval, stage the selected text using `fill_apple_in_app_purchase_localizations` on the open In-App Purchases screen. Send only changed `name` and `description` under `inAppPurchases[product ID or Apple ID].localizations[locale]`, with `confirmApply: true`. A new locale needs a display name. Apple requires 2–30 characters for that name and at most 45 for the description. A one-character name such as `金` fails the store minimum even if the editor accepts it. An invalid entry rejects the entire fill. Review the returned result and save the staged changes in the editor. [Apple IAP fields](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/)
 4. **Google Play.** For a one-time product identify the package, product and purchase option (buy or rent). Read regional prices/availability with `get_google_pricing_data`. Use the one-time product editor or a supplied catalog export for its localized name and description. In the ASO.dev one-time product editor the title and description are required, with limits of 55 and 200 characters. Return a diff for the product’s localization, keeping buy/rent terms specific to each purchase option.
 5. For price changes see `pricing-availability`. Data MCP's public App Store metadata cannot confirm product entitlements, an owned product's review state or transaction revenue.
+
+## ASO analysis: audit the purchase catalog
+
+Purchase names are store copy. A promoted Apple in-app purchase can appear on the product page and in search results, so the catalog belongs in a listing audit.
+
+| Check | Evidence |
+|---|---|
+| Completeness: display name and description per product and locale, against the listing's locales | Console MCP `get_apple_in_app_purchases_data` with `get_editor_data`. For Play, the one-time product editor or an export |
+| Untranslated or out-of-limit text | Same reads, against Apple's 2–30 characters for the name and 45 for the description |
+| Naming system: one pattern across products, with quantities and durations stated | Same reads |
+| Consistency: a feature or pack carries the same name in the listing description, screenshots and paywall | `get_editor_data` / `get_google_editor_data` and supplied paywall screenshots |
+| Price ladder: prices by product and territory, gaps and outliers | `get_apple_app_pricing` with the IAP target, `get_google_pricing_data` |
+| Promotion readiness: promoted image and review state for products worth showing on the page | IAP editor |
+| Competitor catalogs: public in-app purchase names and, where returned, prices of category leaders | ASO.dev Data MCP `queryAppChartWithMeta` (3 credits per 20 rows at snapshot prices) |
+
+Report findings by product ID, locale and field. A competitor's public catalog shows what is offered, not what sells. Stage text fixes through the localization fill above and send price findings to `pricing-availability`.
 
 ## Snapshot for the requested change
 

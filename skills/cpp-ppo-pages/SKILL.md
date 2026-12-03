@@ -49,6 +49,19 @@ Use this for App Store Custom Product Pages, Product Page Optimization tests, pr
 
 For an invoice app, a “scan receipts” ad group could open a CPP whose first screenshot shows the actual capture flow. A “send invoices” group could open a page showing a finished invoice. Give each proposed page its own asset list and success measure. Activation takes place in the Apple Ads account after the advertiser selects the page.
 
+## ASO analysis: page portfolio and test backlog
+
+| Check | Evidence |
+|---|---|
+| CPP inventory: page, locales, assets, assigned keywords, linked ad groups, status | App Store Connect or the ASO.dev CPP screen. `get_asset_library_asset_details` shows where an asset is placed |
+| Keyword assignment: each assigned keyword against the app's organic rank and the page's promise | ASO.dev Data MCP `getAppKeywordRankingsCurrent` with those `keywords` for the storefront |
+| Default page baseline: the fields and screenshots a treatment is compared with | Console MCP `get_editor_data`, `get_apple_media_data` |
+| Page results: page views, downloads and conversion per page and source, with pages under the reporting threshold marked unavailable | App Analytics or an export |
+| Idle pages: pages with no traffic source and no keyword | The inventory against Apple Ads and campaign links |
+| Test history: element, hypothesis, dates, result, confidence, decision | The team's log or App Analytics |
+
+Build the backlog from evidence. A keyword cluster where the app ranks well but the default page shows a different promise is a CPP candidate. A storefront with large search traffic and conversion below the app's other storefronts is a PPO candidate, once the traffic mix is checked. Before proposing a PPO test, estimate whether daily impressions times the traffic share per treatment can reach a result inside the 90-day limit. When a treatment wins, carry its message into the default listing through `screenshot-brief` and `metadata-editor`, and record the result with its dates.
+
 ## Test design framework
 
 Write the hypothesis before variants:
@@ -123,7 +136,7 @@ If we ..., then ..., because ...
 
 ## Variants
 | Variant | Change | Hypothesis | Assets needed |
-|---|---|---|
+|---|---|---|---|
 
 ## Screenshot/app preview sequence
 | Position | Message | Visual direction | Source asset/status |
@@ -161,4 +174,5 @@ If we ..., then ..., because ...
 - Do not invent performance metrics, audience data, or Search Ads results.
 - For PPO, define the baseline and success metric before writing fields.
 - For CPP, do not call it an A/B test unless traffic is externally randomized and measured.
+
 [Apple custom product pages](https://developer.apple.com/app-store/custom-product-pages/) · [Apple product page optimization](https://developer.apple.com/app-store/product-page-optimization/)

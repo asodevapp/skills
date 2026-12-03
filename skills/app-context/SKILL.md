@@ -32,6 +32,19 @@ Include only durable facts:
 - Dated release or campaign plans, scoped by store (Apple In-App Events, Play promotional content, creatives)
 - Security/access constraints: API key model, Google service account, proxy requirements, financial-data restrictions, team/shared access rules
 
+## ASO analysis baseline in the context
+
+An analysis is repeatable only when the context records what it is measured against. Keep these beside the product facts:
+
+- **Frame.** Primary storefronts per store, the Apple app ID and Play package, and the competitor set with store IDs.
+- **Core terms.** The agreed keyword set per storefront, with its source and date. ASO.dev Data MCP `getKeywordLists` shows what the project already tracks. Console MCP `get_keywords_color_data` shows decisions recorded as color tags.
+- **Metadata state.** Date and source of the last field snapshot (`get_editor_data` or `get_google_editor_data`) and the version or listing it describes.
+- **Metric definitions.** The report and metric the team uses for impressions, conversion and downloads, per store.
+- **Change log.** Dated listing, creative, price, event, campaign and featuring changes. Without it a before/after reading cannot be attributed.
+- **Open questions.** Evidence the last analysis lacked.
+
+Ranks, ratings and prices go stale. Store them as dated observations with their source, or leave them to a fresh read.
+
 ## Output
 
 ```md
@@ -45,6 +58,13 @@ Include only durable facts:
 
 ## Missing
 -
+
+## Analysis baseline
+- Storefronts, app IDs and competitor IDs:
+- Core terms (source, date):
+- Last metadata snapshot (source, date, version):
+- Metric definitions:
+- Change log:
 
 ## MDX
 ...

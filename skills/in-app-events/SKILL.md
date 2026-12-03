@@ -113,6 +113,19 @@ By app type:
 7. Define KPIs: event impressions, event page views, reminders, notification taps, app opens, downloads, subscriptions, or sales.
 8. Build a monthly calendar when the user asks for ongoing strategy.
 
+## ASO analysis: event portfolio and readout
+
+| Check | Evidence |
+|---|---|
+| Portfolio: events by badge, purpose, dates, territories and locales. Gaps in the calendar. One badge used for everything | Event list in ASO.dev or App Store Connect, and `get_app_event_data` for the open event |
+| Localization: event locales against the listing's locales | `get_app_event_data` and Console MCP `get_editor_data` |
+| Message match: the event name and short description use the vocabulary of the locale's title, subtitle and keywords where it reads naturally | Same reads |
+| Search context: who ranks for the terms the event relates to, and the app's own position | ASO.dev Data MCP `getLatestKeywordSearchResults`, `getAppKeywordRankingsCurrent` |
+| Outcome: event impressions, event page views, reminders, app opens and downloads as reported, against a matched period without an event | App Store Connect event analytics or an export |
+| Halo: keyword and category ranks on matched days around the event | `getAppKeywordRankingsHistory`, `getAppRankingsHistory` |
+
+Compare events of the same badge, length and audience. For each, state whether it served acquisition or re-engagement, using the `purpose` it was configured with, and whether to repeat, change or drop it. Keep the event name written for people. Search terms that do not fit it belong in the listing fields through `metadata-editor`.
+
 ## Output
 
 ```md

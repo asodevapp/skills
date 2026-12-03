@@ -25,6 +25,21 @@ Use `monetization-strategy` for paywall/pricing design. Use `in-app-subscription
 - **Apple.** Console MCP `get_apple_subscription_offers` and `get_retention_messages` can confirm what is configured for the selected app. For copy edits use the existing `messageId` and matching editor `pageId` from `openEditors`. An approved `fill_retention_message` stages changes there. Saving `linkSubscriptionIds` moves a subscription from its previous message. A supplied `shownOffers[subscriptionId]` replaces its entire offer list, and `[]` clears it. Omit both for a text-only change. Creating a record with `create_retention_message` immediately reserves one of ten messages with an immutable reference name. Confirm that action and name first.
 - **Google Play.** Confirm product, base plan, offer and region via `get_google_subscription_details` and `get_google_pricing_data`. For recovery after a payment decline, distinguish grace (access continues), account hold (access suspended), and a recovered renewal. Segment recovery metrics by the base plan and state in the owner's data. Return configuration changes as Play Console steps unless the connected tool explicitly supports them.
 
+## ASO analysis: tie subscriber quality to acquisition
+
+Downloads show how much traffic the listing wins. Subscriber outcomes show which of that traffic is worth winning.
+
+| Segment | Evidence | Listing decision it informs |
+|---|---|---|
+| Acquisition source: search, browse, referrer, paid | The owner's cohort report by source | Where to spend optimization effort |
+| Product page: default or a custom page | App Store Connect page metrics with cohort data | Which message attracts subscribers who stay |
+| Storefront | Trial start, conversion and renewal by country at equal cohort age | Where localization or local pricing pays back |
+| Paid query theme | Apple Ads search terms joined to cohorts at the level both support | Which terms deserve organic coverage (`keyword-research`) |
+| Billing and cancellation complaints | Console MCP `get_reviews_data` / `get_google_reviews_data`. ASO.dev Data MCP `queryAppReviews` for competitors | Wording to correct in the listing or the offer |
+| Promise against configuration | `get_editor_data` / `get_google_editor_data` against `get_apple_subscription_offers` and `get_google_pricing_data` | Trial or renewal claims that do not match what is configured |
+
+When a segment brings many trials but few renewals at the same cohort age, compare what its entry point promised with what the paid tier delivers before changing the price. Data MCP supplies keyword ranks for the themes involved (`getAppKeywordRankingsCurrent`). It holds no subscriber data, so every lifecycle number here comes from the owner.
+
 ## Lifecycle map
 
 ```text

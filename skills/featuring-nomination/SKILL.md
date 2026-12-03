@@ -66,6 +66,21 @@ For each area, record the supporting evidence, gaps and next action.
 | Accessibility/privacy | VoiceOver, Dynamic Type, contrast, privacy labels, data minimization |
 | Localization | Markets/locales/assets ready for the nomination scope |
 
+## ASO analysis: readiness evidence and featuring readout
+
+Back each readiness factor with a read instead of an impression.
+
+| Factor | Evidence |
+|---|---|
+| Listing and localization for the nominated territories | Console MCP `get_editor_data` per target `country`: locales present, empty or untranslated fields |
+| Screenshots and previews for the nominated devices and locales | `get_apple_media_data` |
+| Reputation in those territories | `get_reviews_data` with `countries` for recent low-star themes and unanswered reviews. Rating from the store or a report |
+| Pre-release quality | `get_beta_feedback_data` for TestFlight feedback and crash details on the build |
+| Related events and offers | `get_app_event_data`, `get_apple_subscription_offers` |
+| Category standing | ASO.dev Data MCP `getAppRankingsHistory` for the app and `queryAppChartWithMeta` for the apps around it |
+
+After a featuring, read its effect by territory: browse-source impressions and downloads in App Store Connect against a matched earlier period, chart movement from `getAppChartHourlyHistory`, and keyword ranks from `getAppKeywordRankingsHistory` for the same days. Record the dates, placement and territories in the project context. Name the releases, ads and seasonality of the same window beside the readout. It is the evidence for the next nomination.
+
 ## Placement thinking
 
 Use these as strategy lenses, not promises:

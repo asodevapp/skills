@@ -1,6 +1,6 @@
 ---
 name: in-app-subscriptions
-description: "Prepare Apple subscription group and product localizations or Google Play subscription titles, descriptions and benefits. Check supporting plans and offers before editing."
+description: "Prepare Apple subscription group and product localizations or Google Play subscription titles, descriptions and benefits. Check supporting plans and offers before editing. Also audits the subscription catalog for localization gaps and for trial or price claims in the listing that no configured offer supports."
 metadata:
   version: 1.2.1
 ---
@@ -18,6 +18,19 @@ Use this skill for Apple auto-renewable subscriptions and Google Play subscripti
 3. **Google Play.** Read subscription-level titles, descriptions and ordered benefits via `get_google_subscription_details`. Separately read the base plan, regional availability and offer phases via `get_google_pricing_data`. The same product copy can appear with multiple base plans. Avoid presenting a single trial or billing period as universal.
 4. **Play listing edits write directly to Google Play.** When asked to draft or translate, return the diff only. Apply an explicitly approved diff with `update_google_subscription_listings` and `confirmApply: true`. Scope the payload by product ID, then locale and changed fields. Use `data[productId][locale]` with a nonblank title for any new locale. The Console limits are 55 characters for the title, 80 for the description and four ordered benefits of up to 40 characters each. Omit untouched fields. Sending a benefits list replaces it, including an empty list to clear it. Inspect `verification` and re-read any `pendingProductIds` or interrupted writes before retrying.
 5. Use supplied catalog/offer exports when a connection is unavailable. Price and offer actions have separate permissions and effects (see `pricing-availability`). Data MCP does not return subscriber-level records.
+
+## ASO analysis: audit the subscription catalog
+
+| Check | Evidence |
+|---|---|
+| Completeness: group and product names and descriptions per locale, against the listing's locales | Console MCP `get_apple_subscriptions_data` with `get_editor_data`. For Play, `get_google_subscription_details` with `get_google_editor_data` |
+| Clarity: duration and tier readable from each name, and names distinguishable inside the group | Same reads |
+| Claim match: every trial, intro price or discount stated in the description, promotional text or screenshots exists as a configured offer in each territory where that copy is shown | `get_apple_subscription_offers`, `get_apple_subscription_pricing`, `get_google_pricing_data` |
+| Play benefits: benefit lists present, ordered and translated | `get_google_subscription_details` |
+| Billing complaints: confusion about trials, renewals or cancellation | `get_reviews_data` / `get_google_reviews_data`. ASO.dev Data MCP `queryAppReviews` for competitors |
+| Competitor plans: public subscription names and, where returned, prices of category leaders | Data MCP `queryAppChartWithMeta` |
+
+A listing that promises a free trial in a territory with no such offer is the first finding to report: give the locale, the sentence and the missing offer. The owner decides whether to fix the copy through `metadata-editor` or the offer through `pricing-availability`. Public catalogs show what competitors offer, not their conversion or revenue.
 
 ## Snapshot for the requested change
 

@@ -48,6 +48,21 @@ Use the change in the funnel to choose what to inspect next:
 | Taps held but tap-through new downloads fell | Inspect attribution maturity, redownload share, the served CPP or fallback, and whether the page delivers the ad’s promise. |
 | Reported install CPA held but subscription ROAS fell | Compare mature cohorts, trial-to-paid conversion and net proceeds. Identify any price, offer or onboarding change during the same period. |
 
+## ASO analysis: what paid data says about the listing
+
+Search results ads are built from the product page's own assets, so paid results carry information about the listing. Read each signal with its sample size.
+
+| Paid signal | Listing reading | Check | Hand-off |
+|---|---|---|---|
+| A relevant query converts well and repeatedly | The term deserves organic coverage | ASO.dev Data MCP `getAppKeywordRankingsCurrent` for the term. Console MCP `get_editor_data` (`asoOnly: true`) for the fields | `keyword-research`, `metadata-editor` |
+| High TTR, low tap-through conversion | The result promises more than the page shows | First screenshots and subtitle against the query | `screenshot-brief`, `cpp-ppo-pages` |
+| Low TTR on a relevant query | Icon, name or subtitle do not signal the intent | Compare with the organic results for the query (`getLatestKeywordSearchResults`) | `metadata-editor`, `app-icon-generator` |
+| A CPP converts better than the default ad on the same query mix | Its message may suit the default page | Confirm with a PPO test | `cpp-ppo-pages` |
+| Search Match surfaces unrelated queries | The listing signals the wrong themes | Title, subtitle and keyword field for the misleading tokens | `metadata-validation` |
+| Brand spend with organic rank 1 | Possible overlap with organic downloads | Incrementality design in `app-analytics` | `apple-ads-campaign-planning` |
+
+Record organic ranks for the top spending terms on matched days (`getAppKeywordRankingsHistory`) beside the campaign timeline. Report the paid and organic series side by side, and leave the cause open unless a controlled comparison exists.
+
 ## Worked decision
 
 A mature US search results cohort spent $120 on 4,000 impressions and 100 taps. It earned 20 tap-through installs (12 new, 8 redownloads) and 4 view-through installs. TTR is 2.5%, average CPT is $1.20, tap-through CR is 20%, tap-through CPA is $6, and total CPA is $5. The advertiser pays **$10 per tap-through new download**. Against an $8 goal for that outcome, the 12% new-download rate supports an average CPT of $0.96 if conversion holds. Inspect query relevance and redownload mix before raising budget or adjusting a bid. Incremental downloads still require a comparison group.

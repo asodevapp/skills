@@ -35,4 +35,26 @@ ASO.dev labels the top Search Results ad **Ads 1** and the second ad, observed a
 3. For **campaign economics**, request the owner's Apple Ads Search Terms or Ads report scoped to the same app, market, dates and ad group, as appropriate. Compare matched queries or ad variations using compatible spend, taps and attributed installs. The ASO.dev MCP servers do not supply competitor SOV, Auction Insights or an Apple Ads account's campaign figures. Use a shared ASO.dev view, export or screenshot for the observations. With organic data alone, identify promising terms and leave paid exposure unknown.
 4. Recommend a specific action tied to the evidence. For a localized creative test, state the audience, the original screenshot or message to try, how the app delivers it, the comparison and the primary measure. For an organic gap, inspect the editable localization through Console MCP before drafting a field change. For brand defense, check the owner's impression share and acquisition costs before proposing spend. Report the source, scope, strongest observation, alternative explanation and next measurement. Drafting a test requires no campaign activation or metadata write. [Console MCP](https://aso.dev/metadata/mcp-server/)
 
+## ASO analysis: paid pressure on organic terms
+
+For the terms that matter organically, show how much of the top of the results page ads take and who takes it. Build one row per term.
+
+| Column | Source |
+|---|---|
+| Term, storefront, period | The agreed core set |
+| Own organic rank on matched days | ASO.dev Data MCP `getAppKeywordRankingsHistory` |
+| Popularity with its date | `getKeywordPopularityMetricsLatest` |
+| Ads 1 sample: checks, share with no ad, leading advertisers and their shares | ASO.dev Share of Voice view or export |
+| Own Ads 1 and Ads 2 sample share | Same |
+| The term's tokens in the owned fields | ASO.dev Console MCP `get_editor_data` (`asoOnly: true`) |
+
+| Pattern | Reading |
+|---|---|
+| Own brand term, a competitor holds a steady Ads 1 share | People searching the brand see a competitor first. Evaluate brand defense with the owner's account data |
+| Generic term, organic top 3, one advertiser dominates Ads 1 | The organic position sits under a paid result. Weigh paid coverage against a stronger first screenshot or a CPP |
+| Generic term, frequent no-ad checks | Little observed paid pressure in this sample. It says nothing about cost |
+| A competitor CPP built around a feature, on a term the app ranks for | A message to answer with original creative or a subtitle change |
+
+Keep the organic and paid series separate and dated. A metadata proposal from this table still starts from the current field read and goes through `metadata-editor`.
+
 **Worked example.** In two synthetic, comparable weeks for the US query “Example Maps offline”, your Ads 1 sample share went from 15/50 to 12/60, a decline from 30% to 20% (10 percentage points). Twelve of the latest 60 checks showed no ad. Your Ads 2 share was 6/24, or 25%. A competitor's CPP emphasized offline use, while your organic rank stayed at 1. Check the owner's US search-term report for the same weeks before proposing a bid change. If your product supports offline use, test an original CPP showing the offline workflow for that intent and evaluate tap-through install conversion against a comparable baseline. Keep the observed competitor placement and your eventual campaign result as separate findings.
