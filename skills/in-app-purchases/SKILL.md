@@ -2,7 +2,7 @@
 name: in-app-purchases
 description: "Prepare localized Apple In-App Purchase or Google Play one-time product copy, confirm entitlements and regional availability, and stage supported changes with ASO.dev Console MCP. Also audits the purchase catalog for localization gaps, naming and consistency with the listing."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # In-App Purchases

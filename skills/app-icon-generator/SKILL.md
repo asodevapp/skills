@@ -2,7 +2,7 @@
 name: app-icon-generator
 description: "Create or refresh an app icon with the ASO.dev App Icon Generator through Console MCP: brief the concept, generate a square logo with the AI client's image tool, select it as the generator source, and export Apple, Android and web icon sets. Also plans icon tests and the store upload path. Use for requests like 'make a new app icon', 'generate icon variants' or 'put this logo into the icon generator'."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # App Icon Generator
@@ -29,7 +29,7 @@ Check the current icon before generating a new one.
 | Pattern: dominant colors, symbol, letter or character, background and level of detail across those neighbors | Side-by-side comparison at search-result size |
 | Distinctiveness: whether the icon can be picked out among them on light and dark backgrounds | Same comparison |
 | Fit: the icon's subject and palette match the first screenshot and the promise in the title | Console MCP `get_editor_data` and `get_apple_media_data`, or the Google equivalents |
-| History: earlier icon changes and what happened to conversion | ASO.dev Changelog and an analytics export |
+| History: earlier icon changes and what happened to conversion | ASO.dev Changelog or Data MCP `queryAppChangelog` (icon changes per release, Pro or Marketing), and an analytics export |
 | Test result: the icon treatment's conversion and confidence | PPO or Play listing experiment result |
 
 State the finding as the pattern the category shares and the space the icon could own. Write that into the brief as what must change and what must stay. An icon change is a creative change. Read its effect on conversion, and leave keyword ranks to the metadata skills.

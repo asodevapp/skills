@@ -2,7 +2,7 @@
 name: app-analytics
 description: "Interpret App Store Connect Measurements or Google Play Console performance exports, including changes in traffic, conversion, listing experiments and before/after ASO results."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # App Analytics

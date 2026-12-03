@@ -2,7 +2,7 @@
 name: app-store-connect-mcp
 description: "Connect to ASO.dev Console MCP to inspect or change the selected App Store Connect or Google Play app. Use for tool discovery, scoped editor reads, draft fills, media, reviews and store operations, including new Apple apps and signing, phased release, Game Center and keyword color tags. Also lists the read-only evidence set for an ASO analysis of the owned listing."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # ASO.dev Console MCP

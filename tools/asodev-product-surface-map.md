@@ -1,6 +1,6 @@
 # ASO.dev Product Surface Map
 
-Match the task to the source that owns the data. The Console and Data MCP contracts below were checked on 2026-12-01. For an installed server, discover the available tools before constructing a call.
+Match the task to the source that owns the data. The Console MCP contract below was checked on 2026-12-01, the Data MCP and Developer API contract on 2026-12-03. For an installed server, discover the available tools before constructing a call.
 
 ## Covered by Skills
 
@@ -8,7 +8,7 @@ Match the task to the source that owns the data. The Console and Data MCP contra
 |---|---|---|
 | Console MCP | `app-store-connect-mcp`, `tools/aso-dev-local-mcp.md` | Local project, connected Apple and Google Play accounts: 108 tools (snapshot) for listings, reviews, prices, subscriptions, media, events, releases and new Apple apps; drafts and store actions with approval. Inspect each tool's effect, required screen and input schema. |
 | Data MCP | `asodev-data-mcp`, `new-app-from-category`, `aso-audit`, `keyword-research`, `competitor-analysis`, `tools/aso-dev-data-mcp.md` | Metered App Store market research and project tracking lists at `https://mcp.aso.dev/mcp`. An Android entry in a project's app inventory does not establish coverage of Google Play ranks. |
-| Developer REST API | `asodev-public-api`, `tools/asodev-public-api.md` | OpenAPI operations for scripts and scheduled reports: keyword ranks, search results, popularity, charts, category ranks, app details, reviews, projects and tracking lists. Use the published schema and per-operation credit estimates. The Partners API was retired on 2026-11-20. |
+| Developer REST API | `asodev-public-api`, `tools/asodev-public-api.md` | OpenAPI operations for scripts and scheduled reports: keyword ranks, search results with optional live ads, popularity, charts, category ranks, app details, release history and changelog, ended In-App Events, reviews, projects and tracking lists. Use the published schema and per-operation credit estimates. The Partners API was retired on 2026-11-20. |
 | Play Console acquisition and experiments | `android-aso`, `app-analytics`, `google-play-listing-experiments` | Use listing-level reports, targeting settings and the experiment result supplied by Play. |
 | Google Play promotional content | `google-play-promotional-content`, `seasonal-calendar` | Plan offers, time-limited events and major updates using Play Console's eligibility and available audiences. |
 | Applications / Projects | `app-context`, `current-metadata-fetch`, `metadata-editor` | Project app list, pinned/unpinned apps, `.p8` API-key app discovery, app switching, base locale, bundle ID, version, and app state. |
@@ -28,9 +28,9 @@ Match the task to the source that owns the data. The Console and Data MCP contra
 | Game Center | `localization-cross-localization` | Leaderboard, achievement, leaderboard set, activity and challenge localizations staged for Save in ASO.dev. |
 | Measurements | `app-analytics` | Metrics, release markers, before/after analysis. |
 | ASO Check / App Info / Global Overview | `aso-audit`, `competitor-analysis` | Full ASO health and country/localization diagnostics. |
-| Changelog / Timeline | `aso-audit`, `app-analytics`, `competitor-analysis` | Historical metadata, screenshots, icons, releases, ranking context. |
+| Changelog / Timeline | `aso-audit`, `app-analytics`, `competitor-analysis`, `asodev-data-mcp` | Historical metadata, screenshots, icons, releases, ranking context. Data MCP `queryAppTimeline`, `queryAppChangelog`, `queryAppDetailsHistory` and `queryAppEventsHistory` return the public product page history of any app (Pro or Marketing). |
 | Keywords / Spy / Search Term Rank | `keyword-research`, `keyword-coverage`, `competitor-analysis` | Keyword/search query CSV analysis, keyword discovery, competitor gaps, SAP and monthly search term data. |
-| ASO.dev Ads Intelligence | `apple-search-ads-intelligence`, `cpp-ppo-pages` | App Ads and Keywords Ads for observed creatives, CPP Explorer for pages, SOV for sampled ad-slot share over time, Auction Insights for a point-in-time observation. |
+| ASO.dev Ads Intelligence | `apple-search-ads-intelligence`, `cpp-ppo-pages` | App Ads and Keywords Ads for observed creatives, CPP Explorer for pages, SOV for sampled ad-slot share over time, Auction Insights for a point-in-time observation. Data MCP live search with `include_ads` (Marketing) adds the ads of one live results page. |
 | Advertiser's Apple Ads account | `apple-ads-campaign-planning`, `apple-ads-performance` | Campaign configuration, search terms, spend, taps and attributed downloads come from Apple Ads. Match the app, market and period before comparing them with ASO.dev organic data. |
 | Security / Projects / Access | `app-context`, `app-store-connect-mcp` | Direct local requests, API keys, service accounts, proxies, permissions. |
 

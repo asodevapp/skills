@@ -2,7 +2,7 @@
 name: asodev-public-api
 description: "Build a scheduled report, script or external integration with the ASO.dev Developer REST API using its OpenAPI contract, API keys, pagination, usage estimates and request IDs."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # ASO.dev Developer API
@@ -20,9 +20,9 @@ A scheduled report supports analysis only when its runs are comparable.
 
 - **Fix the frame.** One app ID, storefront and platform per series. Version the keyword set and the competitor IDs, and record the date each changed.
 - **Store observations.** Keep each row with its observation date, `meta.request_id` and run time. Store a checked-but-unranked result and a missing observation as different values.
-- **Typical series.** Ranks for the tracked set (`getAppKeywordRankingsHistory`), weekly gains and losses (`getAppKeywordRankingsMovers`), category rank (`getAppRankingsHistory`), competitor listing snapshots (`queryAppSummary`, compared with the previous run to detect title, subtitle, release or price changes) and new low-star reviews (`queryAppReviews` with `ratings` and a date window).
-- **Mark metadata changes.** The API cannot read the owned keyword field or the release history. Log each listing release date with the fields that changed, from the team or from an ASO.dev Console MCP `get_editor_data` snapshot taken at release, so rank changes can be read against it.
-- **Budget.** Estimate one run with `dry_run=true`, multiply by the schedule and compare with the key's monthly cap. Keyword rank operations cost half for apps in the owner's active projects.
+- **Typical series.** Ranks for the tracked set (`getAppKeywordRankingsHistory`), weekly gains and losses (`getAppKeywordRankingsMovers`), category rank (`getAppRankingsHistory`), competitor releases and field changes (`queryAppTimeline`, `queryAppChangelog` with `date_from` set to the previous run) and new low-star reviews (`queryAppReviews` with `ratings` and a date window). On Indie, where the history operations are not available, compare `queryAppSummary` snapshots between runs instead.
+- **Mark metadata changes.** `queryAppChangelog` and `queryAppTimeline` return the visible public fields per observed release, for your app and competitors. The owned keyword field is never public: log it from the team or from an ASO.dev Console MCP `get_editor_data` snapshot taken at release, so rank changes can be read against it.
+- **Budget.** Estimate one run with `dry_run=true`, multiply by the schedule and compare with the key's monthly cap. Keyword rank operations cost half for apps in the owner's active projects. The key allows 1,500 requests per minute, so a scheduled job is limited by credits, not by request count.
 
 Report changes as observations against the previous comparable run. A rank change after a metadata release is a dated coincidence until ads, featuring and seasonality in the same window are checked.
 

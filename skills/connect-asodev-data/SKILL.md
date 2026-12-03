@@ -5,7 +5,7 @@ description: "Use when setting up ASO.dev Data MCP (aso-dev-api) in Claude Code,
 
 # Connect ASO.dev Data
 
-ASO.dev Data MCP runs at `https://mcp.aso.dev/mcp`. It returns App Store keyword ranks, search results, popularity, charts and stored reviews from the ASO.dev Developer API and spends API credits from the user's balance.
+ASO.dev Data MCP runs at `https://mcp.aso.dev/mcp`. It returns App Store keyword ranks, search results, popularity, charts, app details and release history, and stored reviews from the ASO.dev Developer API and spends API credits from the user's balance. Paid calls need an active Indie, Pro or Marketing plan, trial or team seat; each paid seat includes monthly credits (Indie 10,000, Pro 30,000, Marketing 50,000).
 
 If the ASO.dev balance tool is available, check the connection with getAccountUsage and report the balance from the result. This check is free. If the tool asks for authorization, let the user complete sign-in before retrying. Never ask for a token, API key, or password in chat.
 

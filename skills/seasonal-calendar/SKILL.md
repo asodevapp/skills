@@ -2,7 +2,7 @@
 name: seasonal-calendar
 description: "Plan time-bound App Store and Google Play ASO campaigns around verified regional dates, keyword demand, Apple In-App Events or Play promotional content, with measurement and rollback."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Seasonal ASO Calendar

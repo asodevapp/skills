@@ -2,7 +2,7 @@
 name: reviews-ratings
 description: "Analyze App Store and Google Play review themes and ratings, compare feedback by version, draft localized responses, or handle an authorized store reply through ASO.dev Console MCP."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Review Management

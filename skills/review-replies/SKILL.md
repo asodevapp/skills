@@ -2,7 +2,7 @@
 name: review-replies
 description: "Reply to App Store and Google Play reviews of the selected app through ASO.dev Console MCP: find unanswered or low-rated reviews, draft replies, stage them in ASO.dev, send approved replies, edit published replies, or report an abusive App Store review. Also audits reply coverage and reply quality before a reply campaign. Use for requests like 'answer the unanswered 1-2 star reviews', 'send this reply', 'fix our published reply' or 'report this spam review'."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Review Replies

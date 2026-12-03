@@ -2,7 +2,7 @@
 name: aso-audit
 description: "Audit App Store and Google Play listings, discoverability and conversion using store-specific metadata, keyword evidence, reviews, creative and acquisition baselines. Also use for a quick \"check my app and suggest improvements\" pass."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # ASO Audit
@@ -16,11 +16,11 @@ Resolve each store, app identity, country, language, date range and traffic sour
 | Evidence | App Store | Google Play |
 |---|---|---|
 | Owned metadata and creative | Console MCP `get_editor_data` and `get_apple_media_data` | Use `get_google_editor_data` for main listing text and check the listing ID returned by `get_google_media_data` for media. Use the named Play Console listing or its export for custom text. |
-| Search and competitors | Data MCP `queryAppSummary` for public metadata, `getAppKeywordRankingsMovers` for changes and `getLatestKeywordSearchResults` for a stored country/keyword snapshot. Estimate the credits for the research requested. | Play Console acquisition/search-term exports where available, localized competitor listings and dated Play search observations. Record the country, language and observation method. Apple ranks and popularity cannot measure Play demand. |
+| Search and competitors | Data MCP `queryAppSummary` for public metadata, `getAppKeywordRankingsMovers` for changes, `getLatestKeywordSearchResults` for a stored country/keyword snapshot and, with Pro or Marketing, `queryAppChangelog` / `queryAppTimeline` for release history. Estimate the credits for the research requested. | Play Console acquisition/search-term exports where available, localized competitor listings and dated Play search observations. Record the country, language and observation method. Apple ranks and popularity cannot measure Play demand. |
 | Reputation | Console MCP `get_reviews_data` for the selected app; Data MCP `queryAppReviews` for stored public reviews | Console MCP `get_google_reviews_data` or a Play Console reviews export |
 | Conversion | App Store Connect acquisition report, product page and comparable traffic source. App Store Search includes search results ads. | Play listing user impressions, clicks and CTR, or visitors and acquisitions if the export uses the older definitions. Compare like metrics for the same listing, country and traffic source. |
 
-If the user has ASO.dev ASO Check, App Clash, changelog/timeline, or Measurements exports, cite the specific observations they add. The connected tools list determines which data can be read directly. When only public evidence exists, deliver the public audit and identify the private report needed for each unresolved question.
+If the user has ASO.dev ASO Check, App Clash or Measurements exports, cite the specific observations they add. The connected tools list determines which data can be read directly. When only public evidence exists, deliver the public audit and identify the private report needed for each unresolved question.
 
 ## Data collection plan with both servers
 
@@ -37,8 +37,10 @@ When the servers are connected, collect evidence in this order. Console MCP call
 | Ranked keywords | Data | `getAppKeywordRankingsCurrent` without keywords, paged by `cursor_id` | own app: 3 credits per 250 keywords |
 | Rank changes | Data | `getAppKeywordRankingsMovers` (`falling` and `growing`, 7 or 30 days) | own app: up to 10 credits each |
 | Demand for the core terms | Data | `getKeywordPopularityMetricsLatest` for a relevant shortlist | 6 credits per term; keep `popularity_date` |
-| Who holds the core terms | Data | `getCollectedKeywordSearchResults` | top 10 per term, 9 credits per 10 keyword-app slots |
+| Who holds the core terms | Data | `getCollectedKeywordSearchResults` | top 10 per term, 3 credits per 10 keyword-app slots |
 | Category rank trend | Data | `getAppRankingsHistory` (30 days) | 3 credits per 25 rows |
+| Release history and field changes | Data | `queryAppTimeline`, `queryAppChangelog` (Pro or Marketing) | 30 credits per app (and country for timeline) |
+| Past In-App Events | Data | `queryAppEventsHistory` (Pro or Marketing) | 30 credits per page |
 | Competitor listings | Data | `queryAppChartWithMeta` or `queryAppSummary` | 3 per 20 rows, or 1 per app |
 | Competitor complaints | Data | `queryAppReviews` (ratings 1-2) | 9 credits per 100 reviews |
 
@@ -125,9 +127,9 @@ If a component lacks data, mark it `unknown`. Report observed points out of the 
 | Localization | Apple name/subtitle/keywords and country-to-locale coverage; Play localized title, short/full descriptions and graphic assets, with custom listing targeting when applicable |
 | Creative conversion | Icon, first 3 screenshots, app previews, Play feature graphic and store listing experiments, Apple CPP/PPO variants |
 | Reputation | Rating level/trend, unanswered reviews, low-star themes, response quality |
-| Release/history | Update cadence, changelog, release notes, metadata changes around metric shifts |
+| Release/history | Update cadence, changelog, release notes, metadata changes around metric shifts (`queryAppTimeline`, `queryAppChangelog`) |
 | Monetization surfaces | IAP, subscriptions, pricing, event/IAP discoverability, paywall clarity |
-| Competitive context | App Info, App Clash, Spy, competitor changelog, category rank, ad/CPP patterns |
+| Competitive context | App Info, App Clash, Spy, competitor changelog (`queryAppChangelog`), category rank, ad/CPP patterns |
 | Live surfaces | Apple In-App Events, Play promotional content, featuring history, seasonal changes and their restore dates |
 | Paid and organic overlap | Apple Ads coverage of the terms the app already ranks for, competitor ads on the brand term |
 | Availability and price | Territories sold against locales published, price or trial claims in the copy against the configured products |

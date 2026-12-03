@@ -2,7 +2,7 @@
 name: aso-market-entry
 description: "Choose the first storefronts or plan entry into a new country for an app or game. Compare local competitors, search intent, product readiness and measurement for the App Store and Google Play."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Plan entry into a new market

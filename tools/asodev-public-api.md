@@ -26,14 +26,15 @@ Keyword operations use iOS storefront data. A Google Play package returned by pr
 
 ## Full reference
 
-Snapshot: OpenAPI of 2026-11-20 (29 operations), plus `getProjectApps` and `getAccountUsage` added later. Re-read the live OpenAPI before quoting parameters or prices: it is the contract and wins over this snapshot. Data MCP exposes every operation below as a tool named by its operation ID, except the two REST connection tests `testAuth` and `testDeveloperSurface`. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
+Snapshot: Developer OpenAPI of 2026-12-03 (35 operations). Re-read the live OpenAPI before quoting parameters or prices: it is the contract and wins over this snapshot. Data MCP exposes every operation below as a tool named by its operation ID (33 tools), except the two REST connection tests `testAuth` and `testDeveloperSurface`. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
 
 ### Access
 
 - Base URL: `https://developer.aso.dev` (all paths start with `/v1/`). Keys, balance and per-key monthly caps: [dashboard](https://developer.aso.dev/dashboard/). Product page: [aso.dev/tools/api](https://aso.dev/tools/api/).
 - Auth: `X-API-Key: <key>` header. Optional `X-Request-ID` is echoed in `meta.request_id`.
-- Access requires a paid Pro or Marketing seat with Developer API access; Indie has no API.
-- Included credits (snapshot 2026-11-20): Pro 30,000 and Marketing 50,000 per month; unused credits expire at month end. Check the dashboard for current allowances.
+- Paid requests need an active Indie, Pro or Marketing subscription, trial, promotion or team seat; without one the API returns `402 subscription_required` and spends nothing. Free and dry-run requests stay available.
+- Plan gates: Indie reads keyword rank history for the last 30 days (Pro and Marketing up to 60). The product page history operations (`queryAppDetailsHistory`, `queryAppChangelog`, `queryAppTimeline`, `queryAppEventsHistory`) need Pro or Marketing. Apple Search Ads data (`include_ads` in live search) needs Marketing. A blocked request returns `403` (`plan_upgrade_required` or `marketing_required`) and spends nothing; dry runs are not plan-checked.
+- Included credits (snapshot 2026-12-03): Indie 10,000, Pro 30,000 and Marketing 50,000 per paid seat and month; unused credits expire at the end of the period. Included credits are spent before purchased ones. Check the dashboard for current allowances.
 - Each key can have a monthly credit cap in the dashboard; keys can be revoked there.
 - Use is limited to the team's internal workflows. Reselling data or building a competing service is not allowed (`https://aso.dev/api-terms/`).
 - Never put a real key in skill files, project context, README examples, commits or chat. Use `ASO_DEV_API_KEY` from the environment.
@@ -42,12 +43,13 @@ Snapshot: OpenAPI of 2026-11-20 (29 operations), plus `getProjectApps` and `getA
 
 | Limit | Value |
 |---|---|
-| All requests, including dry runs | 120 per UTC minute, 50,000 per UTC day, per key |
+| All requests, including dry runs | 1,500 per UTC minute per key (about 25 per second on average); no daily request limit, credits limit the volume |
+| Live Apple lookups (`getAppDetailsLive`, `getAppChartLive`, `getLiveKeywordSearchResults`) | 150 per UTC minute per account and operation |
 | Dry runs (`dry_run=true`) | additional 1 per 3 seconds |
 | No-data guard | after more than 200 data requests in 900 s, a no-data share above 80% blocks the key until `blocked_until_utc` |
 | Key monthly cap | set in the dashboard |
 
-Operations that wait for Apple (`getAppChartLive`, `getAppChartHourly`, `queryAppChartWithMeta`) have a 10-minute request timeout.
+The windows are fixed, not sliding. Operations that wait for Apple (`getAppChartLive`, `getAppChartHourly`, `queryAppChartWithMeta`) have a 10-minute request timeout.
 
 ### Billing model
 
@@ -66,10 +68,13 @@ Errors use `application/problem+json` with `error_code` and `request_id`.
 | 400 | validation problem details | fix the listed fields |
 | 401 | `unauthorized` | missing, invalid or revoked `X-API-Key` |
 | 402 | `insufficient_credits` | check balance; do not retry |
+| 402 | `subscription_required` | no active Indie, Pro or Marketing plan, trial, promotion or team seat; do not retry |
+| 403 | `plan_upgrade_required` | Indie key: rank history older than 30 days or a Pro-only history operation; the detail names the earliest allowed date |
+| 403 | `marketing_required` | `include_ads` without Marketing |
 | 403 | operation-specific | operation or data scope not allowed for this key |
-| 429 | `operation_quota_exceeded`, `no_data_rate_limit_exceeded`, monthly cap | wait for `Retry-After`; the body names `quota_scope`, `quota_limit_type`, `quota_limit`, `quota_window_seconds` |
+| 429 | `operation_quota_exceeded`, `no_data_rate_limit_exceeded`, `api_key_credit_limit_exceeded` | wait for `Retry-After`; the body names `quota_scope`, `quota_limit_type`, `quota_limit`, `quota_window_seconds`. A reached key monthly cap needs a higher cap in the dashboard |
 | 500 | `internal_server_error` | retry later; report `request_id` to support@aso.dev |
-| 503 | `credit_ledger_unavailable`, `public_api_storage_unavailable` | temporary; retry with backoff |
+| 503 | `credit_ledger_unavailable`, `public_api_storage_unavailable`, `live_data_unavailable` | temporary; retry with backoff after `Retry-After` |
 
 ### Operations
 
@@ -78,12 +83,12 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 | Operation | Method and path | Returns | Credits |
 |---|---|---|---|
 | `getAppKeywordRankingsMovers` | `POST /v1/apps/keywords/rankings/movers` | keywords where an app grew or fell over 1/7/14/30 days ending yesterday UTC | `ceil(n * 2 / 5)` for n returned keywords; half for own apps |
-| `getAppKeywordRankingsCurrent` | `POST /v1/apps/keywords/rankings/current` | yesterday and today ranks for listed keywords; without `keywords`, pages of the app's stored ranked keywords (`offset` + `meta.pagination.cursor_id`, `all_keywords: true` for full coverage) | 2.6 per keyword with data; without keywords 6 per 250 keywords; half for own apps |
-| `getAppKeywordRankingsHistory` | `POST /v1/apps/keywords/rankings/history` | daily ranks for app and keyword pairs, up to 60 days | 12 per pair with data; half for own apps |
+| `getAppKeywordRankingsCurrent` | `POST /v1/apps/keywords/rankings/current` | yesterday and today ranks for listed keywords; without `keywords` (Ranked Keywords), pages of the app's stored keyword rows (`offset` + `meta.pagination.cursor_id`). By default the keywords of the ASO.dev Keywords table over the last 7 days (up to 20,000 best positions, 20,000 largest growth and 20,000 largest decline); `all_keywords: true` for every stored keyword | 2.6 per keyword with data; without keywords 6 per 250 keywords; half for own apps |
+| `getAppKeywordRankingsHistory` | `POST /v1/apps/keywords/rankings/history` | daily ranks for app and keyword pairs, up to 60 days (Indie: `date_from` within the last 30 days) | 12 per pair with data; half for own apps |
 | `getAppKeywordRankings` | `POST /v1/apps/keywords/rankings/query` | legacy combined current/history | as current or history |
-| `getLiveKeywordSearchResults` | `POST /v1/keywords/search-results/live` | live Apple results for one keyword, or one app's rank with `app_id` | 15 |
-| `getLatestKeywordSearchResults` | `POST /v1/keywords/search-results/latest` | latest stored results page (up to 200 apps) or one app's rank | 9, or 3 with `app_id` |
-| `getCollectedKeywordSearchResults` | `POST /v1/keywords/search-results/collected` | top 10 organic apps for several keywords from a stored collection | 9 per 10 keyword-app slots |
+| `getLiveKeywordSearchResults` | `POST /v1/keywords/search-results/live` | live Apple results for one keyword, or one app's rank with `app_id`. `include_ads: true` (Marketing, full page only) adds `sponsored_results`, the Apple Search Ads above the organic results | 6; 36 with `include_ads` (6 when the page has no ads) |
+| `getLatestKeywordSearchResults` | `POST /v1/keywords/search-results/latest` | latest stored results page (up to 200 apps) or one app's rank | 3 |
+| `getCollectedKeywordSearchResults` | `POST /v1/keywords/search-results/collected` | top 10 organic apps for several keywords from a stored collection | 3 per 10 keyword-app slots |
 | `getKeywordPopularityMetricsLatest` | `GET /v1/keywords/metrics/popularity/latest?term=&country=` | latest Apple search popularity | 6 |
 | `getKeywordPopularityMetricsAverage` | `GET /v1/keywords/metrics/popularity/average?term=&country=` | average since 2025-09-01, excluding 5s recorded from 2025-09-29 | 60 |
 | `queryAppChart` | `POST /v1/apps/charts/query` | stored daily category chart, up to 500 | 4 per 200 rows, max 6 |
@@ -93,16 +98,20 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 | `getAppChartHourlyHistory` | `POST /v1/apps/charts/hourly/history` | hourly snapshots up to 31 days, filter by `app_ids`, `max_rank` | 5 per 200 rows |
 | `getAppRankingsCurrent` | `POST /v1/apps/rankings/current` | an app's latest category ranks | 6 per non-empty response |
 | `getAppRankingsHistory` | `POST /v1/apps/rankings/history` | category ranks up to 180 days, from 2024-09-15 | 3 per 25 rows |
-| `queryAppSummary` | `POST /v1/apps/details/summary` | stored compact metadata for one app and country | 1 |
-| `getAppDetailsLive` | `POST /v1/apps/details/live` | same fields refreshed from Apple | 9 |
+| `queryAppSummary` | `POST /v1/apps/details/summary` | public product page of one app in one storefront and optional `lang`: title, subtitle, description, release notes, ratings, price, IAPs, version history, screenshots and video previews, chart positions, privacy, accessibility, current and upcoming In-App Events, page reviews. Stored data older than 14 days or missing is fetched from Apple (`data.source: live`) at the same price | 1 |
+| `getAppDetailsLive` | `POST /v1/apps/details/live` | same model refreshed from Apple | 9 |
+| `queryAppDetailsHistory` | `POST /v1/apps/details/history` | stored product page of each release of up to 5 apps in one storefront language, newest first, with promotional text (Pro or Marketing) | 30 per app with data, up to 20 releases |
+| `queryAppChangelog` | `POST /v1/apps/changelog` | fields that changed between consecutive releases of up to 5 apps: title, subtitle, promotional text, description, icon, screenshots, videos, price, IAPs, languages and more (Pro or Marketing) | 30 per app with changes, up to 20 releases |
+| `queryAppTimeline` | `POST /v1/apps/timeline` | releases of up to 5 apps in up to 10 storefronts: version, release date, first and last observation, title, subtitle, icon, release notes (Pro or Marketing) | 30 per app and country with data, up to 100 releases |
+| `queryAppEventsHistory` | `POST /v1/apps/events/history` | ended In-App Events of one app in one storefront, latest start first, paged by `limit`/`offset` (Pro or Marketing) | 30 per non-empty page of up to 100 events |
 | `queryAppReviews` | `POST /v1/apps/reviews/query` | stored App Store reviews of any app, filters for country, rating, version, text, reply, dates | 9 per 100 reviews |
 | `getProjects` | `GET /v1/projects` | active projects of the key owner | 1 |
-| `getProjectApps` | see OpenAPI | apps of a project, including Google Play packages (inventory only) | see OpenAPI |
+| `getProjectApps` | `GET /v1/projects/{project_id}/apps` | apps of a project, including Google Play packages (inventory only) | 1 |
 | `getKeywordLists` | `POST /v1/keyword-lists` | tracked keywords of a project, app, country, platform | 1 |
 | `replaceKeywordList` | `PUT /v1/keyword-lists` | replaces the tracked list (write, destructive) | 1 |
 | `updateKeywordList` | `PATCH /v1/keyword-lists` | adds or removes tracked keywords (write) | 1 |
 | `deleteKeywordListEntry` | `DELETE /v1/keyword-lists/{tracking_id}` | deletes one entry, idempotent (write) | 1 |
-| `getAccountUsage` | see OpenAPI | balance, usage and caps | free |
+| `getAccountUsage` | `GET /v1/account/usage` | balance, usage and caps | free |
 | `getSupportedCountries` | `GET /v1/dictionaries/countries` | App Store countries for app and chart operations | 1 |
 | `getSupportedKeywordCountries` | `GET /v1/dictionaries/keywords/countries` | countries with keyword data | 1 |
 | `getSupportedAppCategories` | `GET /v1/dictionaries/app-categories` | category ids, for example 6014 Games | 1 |
@@ -111,6 +120,8 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 
 Keyword list writes change tracking configuration only; they do not fetch fresh ranks.
 
+Product page history covers the original product page that ASO.dev observed: one release is the first iOS version on the page, described by its latest observation; `date_from` / `date_to` filter by observation date. Custom product pages, product page test treatments, ad creatives and Asset Library placements are never returned, and the private keyword field is not public. Apple's rating is cumulative per storefront, not per version.
+
 ### Not in the API
 
-No operations for Apple Ads Share of Voice, Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. Use ASO.dev Console MCP for store changes (`tools/aso-dev-local-mcp.md`).
+No operations for Apple Ads Share of Voice, Auction Insights or an advertiser's campaign figures, Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. `include_ads` returns the ads of one live results page, not a sampled share over time. Use ASO.dev Console MCP for store changes (`tools/aso-dev-local-mcp.md`).

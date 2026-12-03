@@ -2,7 +2,7 @@
 name: metadata-validation
 description: "Validate Apple or Google Play listing copy, In-App Events, nominations, keyword tags and review replies with ASO.dev Console MCP. Use for checking current fields or candidate edits before a fill, including ASO checks for repeated terms, wasted keyword space and ranked terms a change would remove."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Validate a store draft

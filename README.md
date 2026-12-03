@@ -17,8 +17,8 @@ The root `marketplace.json` describes the full ASO.dev skill pack for tools that
 | What you need | Where to get it |
 | --- | --- |
 | Inspect the selected app, stage Apple metadata or Google Play main listing edits, or respond to its reviews | **ASO.dev Console MCP** connects to the desktop app at `http://127.0.0.1:42111/mcp` by default. Use the configuration copied from ASO.dev, including its local client secret. Console calls use no Developer API credits. |
-| Check App Store search results, keyword movements, popularity, charts or a competitor's stored reviews | **ASO.dev Data MCP** connects at `https://mcp.aso.dev/mcp` using OAuth or a Developer API key. Queries use Developer API credits. The connector also manages tracked keyword lists. |
-| Plan Apple Ads campaigns or review spend, search terms and attributed downloads | Use the advertiser's Apple Ads settings or report. ASO.dev Ads Intelligence supplies sampled competitor ads, creatives and Share of Voice. Data MCP can supply organic search context for the same storefront. |
+| Check App Store search results, keyword movements, popularity, charts, a competitor's release history and changelog, or its stored reviews | **ASO.dev Data MCP** connects at `https://mcp.aso.dev/mcp` using OAuth or a Developer API key. Queries use Developer API credits from an Indie, Pro or Marketing plan; release history needs Pro or Marketing. The connector also manages tracked keyword lists. |
+| Plan Apple Ads campaigns or review spend, search terms and attributed downloads | Use the advertiser's Apple Ads settings or report. ASO.dev Ads Intelligence supplies sampled competitor ads, creatives and Share of Voice. Data MCP can supply organic search context for the same storefront and, on Marketing, the ads of one live results page. |
 | Assess Google Play search traffic, acquisition, custom listings or experiment outcomes | Use the relevant Play Console report, experiment result or supplied export. Record its package, country, language, period and metric. |
 | Run an unattended report or analyze a supplied file | Use the Developer API for scheduled queries. For a one-off analysis, use an existing export when it contains the requested evidence. |
 
@@ -59,7 +59,7 @@ On Claude Code 2.1.275 or later, one command does both:
 /plugin install asodev-skills --marketplace asodevapp/skills
 ```
 
-The plugin also connects ASO.dev Data MCP (`aso-dev-api`, `https://mcp.aso.dev/mcp`): App Store keyword ranks, search results, popularity, charts and stored reviews from the ASO.dev Developer API. Run `/mcp`, select `plugin:asodev-skills:aso-dev-api` and choose **Authenticate** to sign in with your ASO.dev account, then ask “Show my ASO.dev API credit balance.” (a free call). Data MCP calls spend API credits; the plugin does not buy credits. Privacy: https://aso.dev/privacy/
+The plugin also connects ASO.dev Data MCP (`aso-dev-api`, `https://mcp.aso.dev/mcp`): App Store keyword ranks, search results, popularity, charts, app details and release history, and stored reviews from the ASO.dev Developer API. Run `/mcp`, select `plugin:asodev-skills:aso-dev-api` and choose **Authenticate** to sign in with your ASO.dev account, then ask “Show my ASO.dev API credit balance.” (a free call). Data MCP calls spend API credits; the plugin does not buy credits. Privacy: https://aso.dev/privacy/
 
 For local development, from this repository:
 

@@ -2,7 +2,7 @@
 name: in-app-events
 description: "Use when the user wants to create, plan, audit, optimize, localize, or fill App Store In-App Events in ASO.dev: event cards for Today/Games/Apps tabs, search, product pages, re-engagement, challenges, competitions, live events, premieres, seasons, major updates, and special events."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # In-App Events
@@ -123,6 +123,7 @@ By app type:
 | Search context: who ranks for the terms the event relates to, and the app's own position | ASO.dev Data MCP `getLatestKeywordSearchResults`, `getAppKeywordRankingsCurrent` |
 | Outcome: event impressions, event page views, reminders, app opens and downloads as reported, against a matched period without an event | App Store Connect event analytics or an export |
 | Halo: keyword and category ranks on matched days around the event | `getAppKeywordRankingsHistory`, `getAppRankingsHistory` |
+| Competitor practice: badges, cadence, length and wording of a competitor's events | ASO.dev Data MCP `queryAppEventsHistory` for ended events (Pro or Marketing, 30 credits per page) and `queryAppSummary` for current and upcoming ones |
 
 Compare events of the same badge, length and audience. For each, state whether it served acquisition or re-engagement, using the `purpose` it was configured with, and whether to repeat, change or drop it. Keep the event name written for people. Search terms that do not fit it belong in the listing fields through `metadata-editor`.
 

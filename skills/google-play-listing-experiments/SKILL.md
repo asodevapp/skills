@@ -2,7 +2,7 @@
 name: google-play-listing-experiments
 description: "Design Google Play custom store listings for specific audiences, plan store listing A/B experiments, and interpret Play Console experiment results."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Google Play custom listings and experiments

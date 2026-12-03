@@ -2,7 +2,7 @@
 name: metadata-editor
 description: "Use when the user wants to write, rewrite, optimize, compare, validate, or bulk-fill Apple App Store or Google Play metadata in ASO.dev: title, subtitle, keyword field, description, promotional text, short description, full description, or What's New."
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Metadata Optimization
@@ -50,7 +50,7 @@ When ASO.dev editor data is available, use it instead of guessing:
 - Smart Metadata Editor: current values, length checks, preview, previous-version reuse/rollback, import/export, Fastlane, direct App Store Connect save, and review submission context.
 - Bulk Editor: all localizations, duplicate detection, copy from past versions, AI/Google/DeepL translation state.
 - Cross Localization: title/subtitle/keyword coverage by country-localization combination.
-- Timeline/Changelog: previous metadata and release history for before/after comparisons.
+- Timeline/Changelog: previous metadata and release history for before/after comparisons. ASO.dev Data MCP `queryAppChangelog` and `queryAppTimeline` return the same public release history for the app or a competitor (Pro or Marketing); the keyword field is never in it.
 - Version workflow: app version, release type, build selection, age rating, server notifications, primary localization, and localization add/delete state may affect what is safe to draft or fill.
 
 ## Platform limits
