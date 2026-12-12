@@ -28,7 +28,19 @@ For an Apple listing refresh, use Data MCP to identify a change in search visibi
 
 ## Install
 
-These skills use the common `SKILL.md` Agent Skills format. Install by copying the folders from `skills/*` into the target agent's skills directory.
+Install all skills with the [skills](https://skills.sh/asodevapp/skills) CLI:
+
+```bash
+npx skills add asodevapp/skills
+```
+
+To install a single skill, pass its name:
+
+```bash
+npx skills add asodevapp/skills --skill aso-audit
+```
+
+These skills use the common `SKILL.md` Agent Skills format. You can also install them by copying the folders from `skills/*` into the target agent's skills directory.
 
 Individual skills can also be copied on their own. Repository-wide references are available for [Console MCP](tools/aso-dev-local-mcp.md), [Data MCP](tools/aso-dev-data-mcp.md), [the Developer API](tools/asodev-public-api.md) and [ASO.dev product workflows](tools/asodev-product-surface-map.md).
 
