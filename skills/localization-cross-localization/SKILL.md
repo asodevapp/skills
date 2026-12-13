@@ -2,7 +2,8 @@
 name: localization-cross-localization
 description: "Use when the user wants to localize App Store or Google Play metadata, translate/adapt listings, expand to international markets, prioritize countries, adapt local keywords, localize screenshots, or use App Store cross-localization strategy. Also covers Game Center leaderboard, achievement, leaderboard set, activity and challenge localizations."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Localization and Cross-Localization

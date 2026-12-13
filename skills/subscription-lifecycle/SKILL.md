@@ -2,7 +2,8 @@
 name: subscription-lifecycle
 description: "Use when the user wants to optimize subscription lifecycle and subscriber retention: trial start, trial conversion, renewal, churn, cancellation, grace period, billing retry, dunning, win-back offers, lapsed subscribers, subscriber LTV, renewal rate, or resubscribe strategy."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Subscription Lifecycle

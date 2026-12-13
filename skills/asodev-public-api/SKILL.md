@@ -2,7 +2,8 @@
 name: asodev-public-api
 description: "Build a scheduled report, script or external integration with the ASO.dev Developer REST API using its OpenAPI contract, API keys, pagination, usage estimates and request IDs."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # ASO.dev Developer API

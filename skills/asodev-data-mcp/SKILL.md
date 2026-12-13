@@ -2,7 +2,8 @@
 name: asodev-data-mcp
 description: "Use ASO.dev Data MCP for App Store keyword movements, organic search and live search ads, popularity, charts, public app details, release history and metadata changelog, past In-App Events and reviews, project tracking lists, or a credit-bounded ASO report. Also use to connect a client to the remote server."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # ASO.dev Data MCP

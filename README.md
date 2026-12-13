@@ -1,5 +1,7 @@
 # ASO.dev Agent Skills
 
+Published and maintained by [ASO.dev LLP](https://aso.dev) (GitHub organization [asodevapp](https://github.com/asodevapp)). Support: https://aso.dev/contact/ or support@aso.dev.
+
 Agent Skills for App Store Optimization workflows at ASO.dev, compatible with Codex and other tools that consume `SKILL.md` folders.
 
 Each skill has an entry point at the following path.

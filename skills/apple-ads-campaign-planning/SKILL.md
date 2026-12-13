@@ -2,7 +2,8 @@
 name: apple-ads-campaign-planning
 description: "Plan an Apple Ads Advanced campaign on the App Store (Apple Search Ads or ASA). Choose placements and bid strategy, structure discovery and exact-match ad groups, set budget guardrails and propose keyword or negative-keyword changes."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Plan an Apple Ads campaign
