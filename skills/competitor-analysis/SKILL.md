@@ -3,7 +3,7 @@ name: competitor-analysis
 description: "Use when the user wants to analyze App Store or Google Play competitors: competitor metadata, keywords, screenshots, ratings, reviews, category rank, update cadence, IAP/subscriptions, In-App Events, CPP/ad patterns, ASO.dev App Info, App Clash, Spy, or competitor gap analysis."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # Competitor Analysis

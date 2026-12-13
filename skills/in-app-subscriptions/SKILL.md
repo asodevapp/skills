@@ -3,7 +3,7 @@ name: in-app-subscriptions
 description: "Prepare Apple subscription group and product localizations or Google Play subscription titles, descriptions and benefits. Check supporting plans and offers before editing. Also audits the subscription catalog for localization gaps and for trial or price claims in the listing that no configured offer supports."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # In-App Subscriptions

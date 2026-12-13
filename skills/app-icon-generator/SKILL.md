@@ -3,7 +3,7 @@ name: app-icon-generator
 description: "Create or refresh an app icon with the ASO.dev App Icon Generator through Console MCP: brief the concept, generate a square logo with the AI client's image tool, select it as the generator source, and export Apple, Android and web icon sets. Also plans icon tests and the store upload path. Use for requests like 'make a new app icon', 'generate icon variants' or 'put this logo into the icon generator'."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # App Icon Generator

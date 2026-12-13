@@ -3,7 +3,7 @@ name: app-analytics
 description: "Interpret App Store Connect Measurements or Google Play Console performance exports, including changes in traffic, conversion, listing experiments and before/after ASO results."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # App Analytics

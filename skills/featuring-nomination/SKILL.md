@@ -3,7 +3,7 @@ name: featuring-nomination
 description: "Use when the user wants App Store featuring, Apple editorial consideration, App of the Day/Today tab ideas, launch/update nomination strategy, or ASO.dev featuring nomination drafts. Reads and fills nomination drafts through the local MCP when available."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # App Store Featuring Nomination

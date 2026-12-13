@@ -3,7 +3,7 @@ name: app-context
 description: "Build or update an app brief for App Store or Google Play ASO using verified product facts, store identifiers, audiences, brand terms and market constraints."
 metadata:
   author: ASO.dev LLP
-  version: 1.3.1
+  version: 1.4.0
 ---
 
 # App Context
