@@ -2,7 +2,8 @@
 name: metadata-editor
 description: "Use when the user wants to write, rewrite, optimize, compare, validate, or bulk-fill Apple App Store or Google Play metadata in ASO.dev: title, subtitle, keyword field, description, promotional text, short description, full description, or What's New."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Metadata Optimization

@@ -2,7 +2,8 @@
 name: cpp-ppo-pages
 description: "Use when the user wants App Store Custom Product Pages, Product Page Optimization, A/B testing, conversion rate optimization, product page variants, screenshot/icon/app preview tests, campaign pages, keyword/ad alignment, or CPP/PPO drafts in ASO.dev."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # CPP, PPO, and Store Listing Tests

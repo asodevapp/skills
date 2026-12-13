@@ -2,7 +2,8 @@
 name: screenshot-brief
 description: "Use to prepare screenshot copy, screenshot order, creative briefs, and App Store / Google Play visual messaging, or to audit the current screenshot set against the listing, competitors and reviews."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Screenshot Brief

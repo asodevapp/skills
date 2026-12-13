@@ -1,6 +1,9 @@
 ---
 name: connect-asodev-data
 description: "Use when setting up ASO.dev Data MCP (aso-dev-api) in Claude Code, ChatGPT, or Codex, reconnecting OAuth, or troubleshooting missing ASO.dev keyword, ranking, chart, or review tools after plugin installation."
+metadata:
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Connect ASO.dev Data

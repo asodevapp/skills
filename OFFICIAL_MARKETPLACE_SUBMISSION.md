@@ -34,7 +34,7 @@ asodev-skills
 Version:
 
 ```text
-1.3.0
+1.3.1
 ```
 
 Description:
@@ -82,7 +82,7 @@ marketing
 Keywords:
 
 ```text
-aso, app-store-optimization, app-store-connect, apple-search-ads, google-play, metadata, localization, keywords, reviews, monetization
+aso, app-store-optimization, app-store-connect, apple-search-ads, google-play, metadata, localization, keywords, reviews, monetization, mcp
 ```
 
 Tags:

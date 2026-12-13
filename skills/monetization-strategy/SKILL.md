@@ -2,7 +2,8 @@
 name: monetization-strategy
 description: "Use when the user wants to design or optimize app monetization: pricing, paywalls, subscriptions, in-app purchases, free trials, intro offers, revenue optimization, conversion to paid, paid app strategy, freemium strategy, or ads/IAP/subscription mix."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # Monetization Strategy

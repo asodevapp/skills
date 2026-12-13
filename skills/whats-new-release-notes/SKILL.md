@@ -2,7 +2,8 @@
 name: whats-new-release-notes
 description: "Draft or stage localized App Store What's New and Google Play release notes for a specific shipped version or release track. Also reviews existing notes by locale and reads review themes and rank movement around a release."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # What's New and release notes

@@ -2,7 +2,8 @@
 name: new-app-from-category
 description: "Wizard for launching a new App Store app from category research: read the category chart, pick the apps that compete for the theme, collect their growing and ranked keywords, check popularity, create the bundle ID and App Store Connect app record, and fill the first metadata draft on a given theme. Use for requests like 'create a new app in category X, get the top competitors and their growing keywords, and fill the metadata about Y'."
 metadata:
-  version: 1.3.0
+  author: ASO.dev LLP
+  version: 1.3.1
 ---
 
 # New App from Category Leaders
