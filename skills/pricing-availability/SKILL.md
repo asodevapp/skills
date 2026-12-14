@@ -3,7 +3,7 @@ name: pricing-availability
 description: "Review App Store app, purchase and subscription prices or Google Play base plan, offer-phase and one-time product prices, availability and CSV templates using ASO.dev Console MCP."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Pricing and Availability

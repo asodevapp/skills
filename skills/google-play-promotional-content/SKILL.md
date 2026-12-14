@@ -3,7 +3,7 @@ name: google-play-promotional-content
 description: "Prepare Google Play promotional content for an in-app event, offer or major update, localize its assets and interpret a Play promotional-content report."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Google Play promotional content

@@ -3,7 +3,7 @@ name: in-app-events
 description: "Use when the user wants to create, plan, audit, optimize, localize, or fill App Store In-App Events in ASO.dev: event cards for Today/Games/Apps tabs, search, product pages, re-engagement, challenges, competitions, live events, premieres, seasons, major updates, and special events."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # In-App Events

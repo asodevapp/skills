@@ -3,7 +3,7 @@ name: apple-search-ads-intelligence
 description: "Analyze Apple Ads (ASA, formerly Apple Search Ads) competitor visibility, Share of Voice, auction snapshots, ad creatives and custom product pages. Connect observed search ads to organic App Store keyword or creative tests."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Apple Ads competitive intelligence

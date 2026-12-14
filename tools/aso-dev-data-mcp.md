@@ -12,8 +12,8 @@ Remote MCP server over the ASO.dev Developer API. Public docs, client setup and 
 | Server name | `aso-dev-api`; use it as the client config key (Console MCP uses `aso-dev`) |
 | Transport | Streamable HTTP |
 | Auth | OAuth sign-in for supported clients, or a Developer API key in `X-API-Key` read from `ASO_DEV_API_KEY` |
-| Tools | 46: every Developer API operation except the two REST connection tests (`testAuth`, `testDeveloperSurface`); tool name = `operationId`. Reference with inputs, returned fields and prices: https://mcp.aso.dev/mcp/tools (JSON: `/mcp/tools.json`) |
-| Arguments | REST request fields plus `dry_run` |
+| Tools | 35: every Developer API operation except the two REST connection tests (`testAuth`, `testDeveloperSurface`) and the 11 batch operations, which run through the matching tool; tool name = `operationId`. Reference with inputs, returned fields and prices: https://mcp.aso.dev/mcp/tools (JSON: `/mcp/tools.json`) |
+| Arguments | REST request fields plus `dry_run`; tools with a batch operation take `app_ids`, `keywords` (`term` in REST popularity) and `countries` lists instead of the single `app_id`, `keyword` and `country`. One value in each list runs the single read, several run the batch and return one group per combination |
 | Results | `structuredContent` with an `outputSchema`, the same as the REST JSON, including `meta.request_id`, `meta.usage` and `meta.pagination` |
 | Cost | the matching operation's credits from the same balance; MCP adds no charge. `getAccountUsage` is free |
 | Limits | per key or connection: 1,500 requests per minute, live Apple lookups 150 per minute per operation, dry runs 1 per 3 s, no-data guard, monthly cap; no daily request limit |
@@ -31,7 +31,7 @@ Write tools: `updateKeywordList`, `replaceKeywordList`, `deleteKeywordListEntry`
 | Who ranks for a keyword right now | `getLiveKeywordSearchResults` (6) or the stored `getLatestKeywordSearchResults` (3) |
 | Which apps advertise on a keyword right now | `getLiveKeywordSearchResults` with `include_ads: true` and no `app_id` (Marketing; 36, or 6 when the page has no ads) |
 | Top 10 for several keywords | `getCollectedKeywordSearchResults` (3 per 10 keyword-app slots) |
-| Search popularity | `getKeywordPopularityMetricsLatest` (6); average since Sept 2025 `getKeywordPopularityMetricsAverage` (60); up to 100 keyword-country pairs at once with the `…Batch` variants (same price per pair with data) |
+| Search popularity | `getKeywordPopularityMetricsLatest` (6); average since Sept 2025 `getKeywordPopularityMetricsAverage` (60); up to 100 keyword-country pairs in one call (same price per pair with data) |
 | Keyword ideas from a seed | `getKeywordSuggestions` (App Store autocomplete) and `getKeywordGuidedSearch` (Guided Search refinements); 3 per seed and country with results, up to 100 seed-country pairs |
 | Category leaders with metadata | `queryAppChartWithMeta` |
 | Hourly chart movement of selected apps | `getAppChartHourlyHistory` with `app_ids` (Pro or Marketing) |
@@ -41,7 +41,7 @@ Write tools: `updateKeywordList`, `replaceKeywordList`, `deleteKeywordListEntry`
 | Past In-App Events of any app | `queryAppEventsHistory` (ended events; Pro or Marketing, 30 per page); current and upcoming events are in `queryAppSummary` |
 | Reviews of any app, including competitors | `queryAppReviews` |
 | Projects, apps and tracked keywords | `getProjects`, `getProjectApps`, `getKeywordLists`, `updateKeywordList` |
-| The same read for several apps, keywords or countries | the `…Batch` tool of that read: `queryAppSummaryBatch`, `getLatestKeywordSearchResultsBatch`, `getCollectedKeywordSearchResultsBatch`, `getAppKeywordRankingsCurrentBatch` / `HistoryBatch` / `MoversBatch`, `getAppRankingsCurrentBatch` / `HistoryBatch`, `getKeywordListsBatch`. One call, the same price per found item; empty groups are free |
+| The same read for several apps, keywords or countries | pass lists to the read itself: several `app_ids` to `queryAppSummary`, `getAppKeywordRankingsCurrent` / `History` / `Movers`, `getAppRankingsCurrent` / `History`; several `keywords` or `countries` to `getLatestKeywordSearchResults`, `getCollectedKeywordSearchResults`, the popularity tools and `getKeywordLists`. One call, the same price per found group; empty groups are free |
 | Balance and remaining budget | `getAccountUsage` (free) |
 | Valid countries and categories | `getSupportedKeywordCountries`, `getSupportedCountries`, `getSupportedAppCategories` |
 

@@ -3,7 +3,7 @@ name: aso-audit
 description: "Audit App Store and Google Play listings, discoverability and conversion using store-specific metadata, keyword evidence, reviews, creative and acquisition baselines. Also use for a quick \"check my app and suggest improvements\" pass."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # ASO Audit

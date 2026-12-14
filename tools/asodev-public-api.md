@@ -26,7 +26,7 @@ Keyword operations use iOS storefront data. A Google Play package returned by pr
 
 ## Full reference
 
-Snapshot: Developer OpenAPI of 2026-12-13 (48 operations). Re-read the live OpenAPI (`https://developer.aso.dev/openapi/developer-v1.json`) before quoting parameters or prices: it is the contract and wins over this snapshot. Each operation carries its price in `x-aso-pricing` (`own_app_discount: true` marks the half price for own apps) and, when it needs Pro or Marketing, `x-aso-plan: {"minimum": "pro"}`. Data MCP exposes every operation below as a tool named by its operation ID (46 tools), except the two REST connection tests `testAuth` and `testDeveloperSurface`; descriptions, input and output fields of every tool: https://mcp.aso.dev/mcp/tools. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
+Snapshot: Developer OpenAPI of 2026-12-13 (48 operations). Re-read the live OpenAPI (`https://developer.aso.dev/openapi/developer-v1.json`) before quoting parameters or prices: it is the contract and wins over this snapshot. Each operation carries its price in `x-aso-pricing` (`own_app_discount: true` marks the half price for own apps) and, when it needs Pro or Marketing, `x-aso-plan: {"minimum": "pro"}`. Data MCP exposes every operation below as a tool named by its operation ID (35 tools), except the two REST connection tests `testAuth` and `testDeveloperSurface` and the `…Batch` operations, which the matching tool runs when its `app_ids`, `keywords` or `countries` list has several values; descriptions, input and output fields of every tool: https://mcp.aso.dev/mcp/tools. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
 
 ### Access
 

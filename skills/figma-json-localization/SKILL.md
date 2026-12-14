@@ -3,7 +3,7 @@ name: figma-json-localization
 description: "Localize Figma or ASO.dev screenshot JSON for specified App Store and Google Play locales while preserving its schema, template tags, length limits and layout constraints. Can also review the captions against the listing's locales, message and local vocabulary."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Figma JSON Localization

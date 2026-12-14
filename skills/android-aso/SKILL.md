@@ -3,7 +3,7 @@ name: android-aso
 description: "Audit or improve an Android app's Google Play listing, search relevance, localized copy, feature graphic, screenshots and review-driven conversion using Play evidence and ASO.dev Console MCP."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Google Play ASO

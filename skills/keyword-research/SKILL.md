@@ -3,7 +3,7 @@ name: keyword-research
 description: "Research and prioritize App Store or Google Play search terms using ranked keywords, Apple search popularity, competitors, Play Console search-term reports or uploaded CSVs."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Keyword Research

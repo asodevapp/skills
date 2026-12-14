@@ -3,7 +3,7 @@ name: keyword-coverage
 description: "Compare chosen search terms with current Apple or Google Play listing fields across locales. Find missing or repeated terms, allocate Apple keyword bytes, and propose evidence-backed metadata changes."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Keyword Coverage

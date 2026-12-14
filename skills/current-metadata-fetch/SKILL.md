@@ -3,7 +3,7 @@ name: current-metadata-fetch
 description: "Read the current Apple or Google listing from the selected ASO.dev Console MCP editor, verify app and locale, and produce a field-level baseline for a diff, an ASO audit or a before/after rank comparison."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Current metadata snapshot

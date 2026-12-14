@@ -3,7 +3,7 @@ name: apple-ads-performance
 description: "Analyze an advertiser’s Apple Ads (Apple Search Ads, ASA) campaign, keyword, search-term or creative reports. Diagnose changes in spend and acquisition cost, reconcile attribution, and recommend bid, budget or ad tests."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Apple Ads performance
