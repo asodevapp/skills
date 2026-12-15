@@ -78,7 +78,7 @@ Errors use `application/problem+json` with `error_code` and `request_id`.
 
 ### Operations
 
-Parameters: countries are two-letter codes (`US`); keyword operations support `platform: ios` only; charts, category ranks and app details accept `ios`, `ipad`, `mac`. App IDs accept the numeric id, an `id` prefix or an App Store URL where noted in the schema.
+Use two-letter country codes (`US`). Keyword operations support `platform: ios` only. Charts, category ranks and stored app summaries accept `ios`, `ipad`, `mac`. App IDs accept the numeric id, an `id` prefix or an App Store URL where noted in the schema.
 
 | Operation | Method and path | Returns | Credits |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 | `getAppKeywordRankingsCurrentBatch` | `POST /v1/apps/keywords/rankings/current/batch` | current ranks of named keywords for up to 5 apps, 100 keywords and 10 countries, up to 500 combinations; for `all_keywords` use the single read | `ceil(2.6 * keywords with data)` per app and country; half for own apps |
 | `getAppKeywordRankingsHistoryBatch` | `POST /v1/apps/keywords/rankings/history/batch` | daily ranks for up to 500 app-keyword-country combinations grouped by country, up to 60 days | 12 per app, keyword and country with data; half for own apps |
 | `getAppKeywordRankingsMoversBatch` | `POST /v1/apps/keywords/rankings/movers/batch` | growing or falling keywords for up to 500 combinations; `limit` per app and country | `ceil(n * 2 / 5)` per app and country; half for own apps |
-| `getAppKeywordRankings` | `POST /v1/apps/keywords/rankings/query` | legacy combined current/history | as current or history |
+| `getAppKeywordRankings` | `POST /v1/apps/keywords/rankings/query` | deprecated. One app and country, up to 100 distinct normalized keywords. At most one row per keyword per day, sorted by keyword then date, with no pagination | current ranks cost `ceil(2.6 * keywords with data)`. History costs 12 per keyword with data for the full range. Half price for own apps |
 | `getLiveKeywordSearchResults` | `POST /v1/keywords/search-results/live` | live Apple results for one keyword, or one app's rank with `app_id`. `include_ads: true` (Marketing, full page only) adds `sponsored_results`, the Apple Search Ads above the organic results | 6; 36 with `include_ads` (6 when the page has no ads) |
 | `getLatestKeywordSearchResults` | `POST /v1/keywords/search-results/latest` | latest stored results page (up to 200 apps) or one app's rank | 3 |
 | `getCollectedKeywordSearchResults` | `POST /v1/keywords/search-results/collected` | top 10 organic apps for several keywords from a stored collection | 3 per 10 keyword-app slots |
@@ -104,14 +104,14 @@ Parameters: countries are two-letter codes (`US`); keyword operations support `p
 | `queryAppChartWithMeta` | `POST /v1/apps/charts/query-with-meta` | daily chart with title, subtitle, description, IAPs, rating | 3 per 20 rows |
 | `getAppChartLive` | `POST /v1/apps/charts/live` | current chart from Apple (grossing up to 200) | 6 per non-empty response |
 | `getAppChartHourly` | `POST /v1/apps/charts/hourly` | snapshot no older than one hour (Pro or Marketing) | 5 per 200 rows |
-| `getAppChartHourlyHistory` | `POST /v1/apps/charts/hourly/history` | hourly snapshots up to 31 days, filter by `app_ids`, `max_rank` (Pro or Marketing) | 5 per 200 rows |
+| `getAppChartHourlyHistory` | `POST /v1/apps/charts/hourly/history` | hourly snapshots up to 31 days, filter by `app_ids`, `max_rank` (Pro or Marketing) | 1 per 40 returned rows, rounded up once per page. Empty pages are free |
 | `getAppRankingsCurrent` | `POST /v1/apps/rankings/current` | an app's latest category ranks | 6 per non-empty response |
 | `getAppRankingsHistory` | `POST /v1/apps/rankings/history` | category ranks up to 180 days, from 2024-09-15 | 3 per 25 rows |
 | `getAppRankingsCurrentBatch` | `POST /v1/apps/rankings/current/batch` | current category ranks of up to 10 apps; `limit` and `offset` per app | 6 per app with data |
 | `getAppRankingsHistoryBatch` | `POST /v1/apps/rankings/history/batch` | category rank history of up to 10 apps, up to 180 days | 3 per 25 rows per app |
 | `queryAppSummary` | `POST /v1/apps/details/summary` | public product page of one app in one storefront and optional `lang`: title, subtitle, description, release notes, ratings, price, IAPs, version history, screenshots and video previews, chart positions, privacy, accessibility, current and upcoming In-App Events, page reviews. Stored data older than 14 days or missing is fetched from Apple (`data.source: live`) at the same price | 1 |
 | `queryAppSummaryBatch` | `POST /v1/apps/details/summary/batch` | stored summaries for up to 20 apps, 10 countries and 20 combinations | 1 per app and country with data |
-| `getAppDetailsLive` | `POST /v1/apps/details/live` | same model refreshed from Apple | 9 |
+| `getAppDetailsLive` | `POST /v1/apps/details/live` | Fetch one App Store page from Apple by `app_id`, `country` and optional `lang`. The `data` object includes title, subtitle, description, version, release notes, price, ratings and screenshots. A delisted app may return its last page with `source=stored` and `removed_from_store=true` | 9 including a delisted app's stored page. No data costs 0 |
 | `queryAppDetailsHistory` | `POST /v1/apps/details/history` | stored product page of each release of up to 5 apps in one storefront language, newest first, with promotional text (Pro or Marketing) | 30 per app with data, up to 20 releases |
 | `queryAppChangelog` | `POST /v1/apps/changelog` | fields that changed between consecutive releases of up to 5 apps: title, subtitle, promotional text, description, icon, screenshots, videos, price, IAPs, languages and more (Pro or Marketing) | 30 per app with changes, up to 20 releases |
 | `queryAppTimeline` | `POST /v1/apps/timeline` | releases of up to 5 apps in up to 10 storefronts: version, release date, first and last observation, title, subtitle, icon, release notes (Pro or Marketing) | 30 per app and country with data, up to 100 releases |

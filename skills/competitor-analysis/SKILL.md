@@ -25,7 +25,8 @@ Credits are a snapshot from `tools/asodev-public-api.md`; current estimates and 
 | Need | Tool | Credits |
 |---|---|---:|
 | Category leaders with title, subtitle, description, IAPs, rating | `queryAppChartWithMeta` | 3 per 20 apps |
-| One competitor listing | `queryAppSummary` (stored, refreshed when older than 14 days) or `getAppDetailsLive` | 1 or 9 |
+| One competitor listing | `queryAppSummary` refreshes missing data or a copy older than 14 days | 1 |
+| Verify a release on Apple now | `getAppDetailsLive` with the same `country` and `lang`. Check `data.source` before comparing versions or screenshots. A delisted app may return its last stored page | 9 |
 | Release cadence across storefronts | `queryAppTimeline` (up to 5 apps, 10 countries; Pro or Marketing) | 30 per app and country |
 | What changed in each release | `queryAppChangelog` (up to 5 apps; Pro or Marketing) | 30 per app with changes |
 | Full product page of past releases | `queryAppDetailsHistory` (Pro or Marketing) | 30 per app |
@@ -34,7 +35,7 @@ Credits are a snapshot from `tools/asodev-public-api.md`; current estimates and 
 | Competitor keyword momentum | `getAppKeywordRankingsMovers` (`growing` or `falling`) | up to 20 |
 | Who advertises on a term now | `getLiveKeywordSearchResults` with `include_ads: true` (Marketing) | 36, or 6 without ads |
 | Category rank history | `getAppRankingsHistory` | 3 per 25 rows |
-| Hourly chart movement after a release | `getAppChartHourlyHistory` with `app_ids` | 5 per 200 rows |
+| Hourly chart movement after a release | `getAppChartHourlyHistory` with `app_ids` (Pro or Marketing) | 1 per 40 rows, rounded up per page |
 | Competitor complaints | `queryAppReviews` with `ratings: [1, 2]` | 9 per 100 reviews |
 
 The App Store keyword field of a competitor is not public; infer coverage from ranked keywords and say so.

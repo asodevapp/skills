@@ -16,7 +16,7 @@ Remote MCP server over the ASO.dev Developer API. Public docs, client setup and 
 | Arguments | REST request fields plus `dry_run`; tools with a batch operation take `app_ids`, `keywords` (`term` in REST popularity) and `countries` lists instead of the single `app_id`, `keyword` and `country`. One value in each list runs the single read, several run the batch and return one group per combination |
 | Results | `structuredContent` with an `outputSchema`, the same as the REST JSON, including `meta.request_id`, `meta.usage` and `meta.pagination` |
 | Cost | the matching operation's credits from the same balance; MCP adds no charge. `getAccountUsage` is free |
-| Limits | per key or connection: 1,500 requests per minute, live Apple lookups 150 per minute per operation, dry runs 1 per 3 s, no-data guard, monthly cap; no daily request limit |
+| Limits | 1,500 requests per minute per key or connection. Live Apple lookups allow 150 per minute per account and operation. Dry runs allow 1 per 3 s. The no-data guard and monthly cap apply. There is no daily request limit |
 
 Write tools: `updateKeywordList`, `replaceKeywordList`, `deleteKeywordListEntry` (tracking lists only). All other tools are read-only. No tool changes store listings, prices or reviews.
 
@@ -28,15 +28,18 @@ Write tools: `updateKeywordList`, `replaceKeywordList`, `deleteKeywordListEntry`
 | Ranks today and yesterday for listed keywords | `getAppKeywordRankingsCurrent` with `keywords` |
 | All keywords an app ranks for | `getAppKeywordRankingsCurrent` without `keywords`: page with `offset` and `meta.pagination.cursor_id`, or `all_keywords: true` when full coverage is budgeted |
 | Rank history up to 60 days | `getAppKeywordRankingsHistory` (up to five apps, 100 terms and 60 days per request; Indie: the last 30 days) |
+| Maintain an existing `getAppKeywordRankings` integration | Deprecated. Use `getAppKeywordRankingsCurrent` or `getAppKeywordRankingsHistory` for new reports. The legacy call takes one `app_id`, one `country`, `platform: "ios"` and up to 100 distinct normalized keywords. Split larger lists before calling. Rows are sorted by keyword and date with no pagination |
 | Who ranks for a keyword right now | `getLiveKeywordSearchResults` (6) or the stored `getLatestKeywordSearchResults` (3) |
 | Which apps advertise on a keyword right now | `getLiveKeywordSearchResults` with `include_ads: true` and no `app_id` (Marketing; 36, or 6 when the page has no ads) |
 | Top 10 for several keywords | `getCollectedKeywordSearchResults` (3 per 10 keyword-app slots) |
 | Search popularity | `getKeywordPopularityMetricsLatest` (6); average since Sept 2025 `getKeywordPopularityMetricsAverage` (60); up to 100 keyword-country pairs in one call (same price per pair with data) |
 | Keyword ideas from a seed | `getKeywordSuggestions` (App Store autocomplete) and `getKeywordGuidedSearch` (Guided Search refinements); 3 per seed and country with results, up to 100 seed-country pairs |
-| Category leaders with metadata | `queryAppChartWithMeta` |
-| Hourly chart movement of selected apps | `getAppChartHourlyHistory` with `app_ids` (Pro or Marketing) |
+| Daily category leaders | `queryAppChart` for IDs and ranks on the latest or a past day, `queryAppChartWithMeta` for names and metadata |
+| Current category leaders | `getAppChartLive` for a fresh Apple lookup, `getAppChartHourly` for a snapshot from the last hour (Pro or Marketing) |
+| Hourly chart movement of selected apps | `getAppChartHourlyHistory` with `app_ids` and optional `max_rank` (Pro or Marketing). Each page costs 1 credit per 40 returned rows, rounded up once. Empty pages are free |
 | An app's category rank now / over time | `getAppRankingsCurrent` / `getAppRankingsHistory` |
-| Listing of any app | `queryAppSummary` (1; refreshes from Apple when stored data is older than 14 days), live `getAppDetailsLive` (9) |
+| Listing of any app | `queryAppSummary` (1 per app and country) refreshes missing data or a copy older than 14 days |
+| Verify a release now or check an app missing from the summary | `getAppDetailsLive` (9) takes one `app_id`, `country` and optional `lang`. Read `data.version`, `data.release_notes`, `data.title`, `data.price` and `data.screenshots`. A delisted app can return `data.source=stored` and `data.removed_from_store=true` at the live price. No data costs 0 |
 | What a competitor changed and when | `queryAppChangelog` (field diffs between releases), `queryAppTimeline` (releases across up to 10 storefronts), `queryAppDetailsHistory` (full page per release); Pro or Marketing, 30 per app |
 | Past In-App Events of any app | `queryAppEventsHistory` (ended events; Pro or Marketing, 30 per page); current and upcoming events are in `queryAppSummary` |
 | Reviews of any app, including competitors | `queryAppReviews` |
