@@ -26,14 +26,14 @@ Keyword operations use iOS storefront data. A Google Play package returned by pr
 
 ## Full reference
 
-Snapshot: Developer OpenAPI of 2026-12-13 (48 operations). Re-read the live OpenAPI (`https://developer.aso.dev/openapi/developer-v1.json`) before quoting parameters or prices: it is the contract and wins over this snapshot. Each operation carries its price in `x-aso-pricing` (`own_app_discount: true` marks the half price for own apps) and, when it needs Pro or Marketing, `x-aso-plan: {"minimum": "pro"}`. Data MCP exposes every operation below as a tool named by its operation ID (35 tools), except the two REST connection tests `testAuth` and `testDeveloperSurface` and the `…Batch` operations, which the matching tool runs when its `app_ids`, `keywords` or `countries` list has several values; descriptions, input and output fields of every tool: https://mcp.aso.dev/mcp/tools. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
+Snapshot: Developer OpenAPI of 2026-12-25 (56 operations). Re-read the live OpenAPI (`https://developer.aso.dev/openapi/developer-v1.json`) before quoting parameters or prices: it is the contract and wins over this snapshot. Each operation carries its price in `x-aso-pricing` (`own_app_discount: true` marks the half price for own apps) and, when it needs Pro or Marketing, `x-aso-plan: {"minimum": "pro"}` or `{"minimum": "marketing"}`. Data MCP exposes every operation below as a tool named by its operation ID (43 tools), except the two REST connection tests `testAuth` and `testDeveloperSurface` and the `…Batch` operations, which the matching tool runs when its `app_ids`, `keywords` or `countries` list has several values; descriptions, input and output fields of every tool: https://mcp.aso.dev/mcp/tools. The Partners API was retired on 2026-11-20; do not use `partners.aso.dev` or partner endpoints.
 
 ### Access
 
 - Base URL: `https://developer.aso.dev` (all paths start with `/v1/`). Keys, balance and per-key monthly caps: [dashboard](https://developer.aso.dev/dashboard/). Product page: [aso.dev/tools/api](https://aso.dev/tools/api/).
 - Auth: `X-API-Key: <key>` header. Optional `X-Request-ID` is echoed in `meta.request_id`.
 - Paid requests need an active Indie, Pro or Marketing subscription, trial, promotion or team seat; without one the API returns `402 subscription_required` and spends nothing. Free and dry-run requests stay available.
-- Plan gates: Indie reads keyword rank history for the last 30 days (Pro and Marketing up to 60). The product page history operations (`queryAppDetailsHistory`, `queryAppChangelog`, `queryAppTimeline`, `queryAppEventsHistory`) and hourly charts (`getAppChartHourly`, `getAppChartHourlyHistory`) need Pro or Marketing. Apple Search Ads data (`include_ads` in live search) needs Marketing. A blocked request returns `403` (`plan_upgrade_required` or `marketing_required`) and spends nothing; dry runs are not plan-checked.
+- Plan gates: Indie reads keyword rank history for the last 30 days (Pro and Marketing up to 60). The product page history operations (`queryAppDetailsHistory`, `queryAppChangelog`, `queryAppTimeline`, `queryAppEventsHistory`) and hourly charts (`getAppChartHourly`, `getAppChartHourlyHistory`) need Pro or Marketing. Apple Ads data (share of voice, ad keywords, custom product pages, advertisers and `include_ads` in live search) needs Marketing. A blocked request returns `403` (`plan_upgrade_required` or `marketing_required`) and spends nothing; dry runs are not plan-checked.
 - Included credits (snapshot 2026-12-03): Indie 10,000, Pro 30,000 and Marketing 50,000 per paid seat and month; unused credits expire at the end of the period. Included credits are spent before purchased ones. Check the dashboard for current allowances.
 - Each key can have a monthly credit cap in the dashboard; keys can be revoked there.
 - Use is limited to the team's internal workflows. Reselling data or building a competing service is not allowed (`https://aso.dev/api-terms/`).
@@ -56,7 +56,7 @@ The windows are fixed, not sliding. Operations that wait for Apple (`getAppChart
 - Every operation supports `dry_run=true` (query parameter, also for POST): it returns the estimate without reading data. `getAccountUsage` is free and shows the remaining balance.
 - Before running, the API reserves the upper estimate; the balance and the key cap must cover it. Unused credits are refunded.
 - Empty results cost 0. In rank history, a checked observation with no rank is billable.
-- Keyword rank operations cost half for apps in the key owner's active projects (non-manual apps).
+- Keyword rank operations and `getAppAdsShareOfVoice` cost half for apps in the key owner's active projects (non-manual apps). Other Apple Ads operations have no own-app discount.
 - `meta.usage` in every response: `credits_spent`, `credits_charged`, `balance_after`, `status` (`charged`, `tracked`, `dry_run`, `no_data`, `not_billable`, `duplicate`), `billing_unit`, `units`, `pricing_policy_version`.
 
 ### Errors
@@ -70,7 +70,9 @@ Errors use `application/problem+json` with `error_code` and `request_id`.
 | 402 | `insufficient_credits` | check balance; do not retry |
 | 402 | `subscription_required` | no active Indie, Pro or Marketing plan, trial, promotion or team seat; do not retry |
 | 403 | `plan_upgrade_required` | Indie key: rank history older than 30 days or a Pro-only operation (product page history, hourly charts); the detail names the earliest allowed date |
-| 403 | `marketing_required` | `include_ads` without Marketing |
+| 403 | `marketing_required` | `include_ads` or an Apple Ads operation without Marketing |
+| 403 | `ads_sov_keyword_limit` | the share of voice list is full; propose keywords to remove |
+| 429 | `ads_sov_daily_additions_limit` | more additions in a UTC day than the list has places; wait until 00:00 UTC (`Retry-After`) |
 | 403 | operation-specific | operation or data scope not allowed for this key |
 | 429 | `operation_quota_exceeded`, `no_data_rate_limit_exceeded`, `api_key_credit_limit_exceeded` | wait for `Retry-After`; the body names `quota_scope`, `quota_limit_type`, `quota_limit`, `quota_window_seconds`. A reached key monthly cap needs a higher cap in the dashboard |
 | 500 | `internal_server_error` | retry later; report `request_id` to support@aso.dev |
@@ -100,6 +102,14 @@ Use two-letter country codes (`US`). Keyword operations support `platform: ios` 
 | `getKeywordPopularityMetricsAverage` | `GET /v1/keywords/metrics/popularity/average?term=&country=` | average since 2025-09-01, excluding 5s recorded from 2025-09-29 | 60 |
 | `getKeywordPopularityMetricsLatestBatch` | `POST /v1/keywords/metrics/popularity/latest/batch` | latest popularity for up to 100 keyword-country pairs | 6 per pair with data |
 | `getKeywordPopularityMetricsAverageBatch` | `POST /v1/keywords/metrics/popularity/average/batch` | average popularity for up to 100 pairs, with the number of checks behind each average | 60 per pair with data |
+| `getAppAdsShareOfVoice` | `POST /v1/apps/ads/sov/query` | one app's share in the first and the second ad place for up to 200 tracked keywords, one total per range of up to 90 days (Marketing) | 20 per keyword with status `ready`; half for own apps |
+| `getKeywordAdsShareOfVoice` | `POST /v1/keywords/ads/sov/query` | every advertiser of up to 200 tracked keywords with shares and observations in both places; `limit` shortens the answer at the same price (Marketing) | 100 per keyword with status `ready` |
+| `getAdsSovKeywordList` | `POST /v1/ads/sov/keyword-lists` | share of voice tracking list of a project with statuses, tracking start and account limits (Marketing) | 1 |
+| `updateAdsSovKeywordList` | `PATCH /v1/ads/sov/keyword-lists` | adds or removes up to 200 tracked keywords each in one country, whole or not at all (Marketing, write) | 1 |
+| `getAppAdKeywords` | `POST /v1/apps/ads/keywords/query` | keywords where any app showed search ads over the last 7, 30, 60 or 90 complete days: a plain list, the most observed first, with `total_keywords` (Marketing) | 100 per started 1,000 returned keywords, up to 5,000 |
+| `getAppAdCustomProductPages` | `POST /v1/apps/ads/cpp/query` | custom product pages seen in an app's search ads: `cpp_id`, dates, `keywords_count`, promotional text, screenshots, videos (Marketing) | 150 per app and country with pages |
+| `getAppAdCustomProductPageKeywords` | `POST /v1/apps/ads/cpp/keywords/query` | keywords where the app showed one custom product page (`cpp_id`) (Marketing) | 100 per started 1,000 returned keywords, up to 5,000 |
+| `getKeywordAdvertisers` | `POST /v1/keywords/ads/advertisers/query` | apps that advertised on up to 200 keywords, tracked or not, with days seen in each ad place; up to 100 apps per keyword (Marketing) | 30 per keyword with ads |
 | `queryAppChart` | `POST /v1/apps/charts/query` | stored daily category chart, up to 500 | 4 per 200 rows, max 6 |
 | `queryAppChartWithMeta` | `POST /v1/apps/charts/query-with-meta` | daily chart with title, subtitle, description, IAPs, rating | 3 per 20 rows |
 | `getAppChartLive` | `POST /v1/apps/charts/live` | current chart from Apple (grossing up to 200) | 6 per non-empty response |
@@ -133,8 +143,18 @@ Use two-letter country codes (`US`). Keyword operations support `platform: ios` 
 
 Keyword list writes change tracking configuration only; they do not fetch fresh ranks.
 
-Product page history covers the original product page that ASO.dev observed: one release is the first iOS version on the page, described by its latest observation; `date_from` / `date_to` filter by observation date. Custom product pages, product page test treatments, ad creatives and Asset Library placements are never returned, and the private keyword field is not public. Apple's rating is cumulative per storefront, not per version.
+Product page history covers the original product page that ASO.dev observed: one release is the first iOS version on the page, described by its latest observation; `date_from` / `date_to` filter by observation date. These operations never return custom product pages, product page test treatments, ad creatives or Asset Library placements (pages seen in search ads come from `getAppAdCustomProductPages`), and the private keyword field is not public. Apple's rating is cumulative per storefront, not per version.
+
+### Apple Ads data
+
+- **Places.** The first place is the ad above the first organic result, the second is the ad after it (Ads 1 and Ads 2 in the ASO.dev app). They are always reported separately.
+- **Share of voice needs tracking.** Only keywords in the project's share of voice list are answered. Data opens one hour after a keyword is added and never covers the time before that. Statuses: `ready` (charged, also with a share of 0), `collecting`, `not_tracked`, `no_data` (free).
+- **Observations.** ASO.dev checks a tracked keyword about every 7 minutes, with and without ad personalization, up to about 410 observations a day. `total_observations` of the first place includes searches without ads (`no_ads_observations`); the second place counts only searches that showed a second ad.
+- **No days in the answer.** One request returns one total for its range. Compare periods with one request per period.
+- **Limits.** 200 keywords per active Marketing subscription across all projects; each project and country entry takes a place. `limits` in the list response shows the places used and the additions left today.
+- **Operations without tracking.** `getAppAdKeywords`, both custom product page operations and `getKeywordAdvertisers` read the last 7, 30, 60 or 90 complete UTC days. Most keywords are checked 1 to 7 times a day, so their order and days are not shares of voice.
+- **iPhone only.** `platform: ipad` returns 400 until iPad data opens.
 
 ### Not in the API
 
-No operations for Apple Ads Share of Voice, Auction Insights or an advertiser's campaign figures, Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. `include_ads` returns the ads of one live results page, not a sampled share over time. Use ASO.dev Console MCP for store changes (`tools/aso-dev-local-mcp.md`).
+No operations for Auction Insights or an advertiser's campaign figures (spend, bids, taps, attributed downloads), Google Play keyword ranks, App Store Connect analytics, publishing metadata, screenshots or prices, or replying to reviews. `include_ads` returns the ads of one live results page, not a sampled share over time. Use ASO.dev Console MCP for store changes (`tools/aso-dev-local-mcp.md`).

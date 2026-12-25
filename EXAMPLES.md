@@ -273,6 +273,25 @@ Our organic rank stayed at 1. Did a competitor outbid us? Should we raise our bi
 
 Ads 1 sightings increased while the sampled share fell from 30% to 25%. Look for which advertisers or no-ad observations gained share and request the advertiser's performance and settings to assess a bid change. A single Auction Insights report cannot establish competitor bids.
 
+### See what a competitor advertises on
+
+```text
+Which keywords does app <APP_STORE_ID> advertise on in Germany, and which custom
+product pages does it show? Compare the message with our listing. Show the credit
+estimate first and stay within 400 credits.
+```
+
+Expected actions: run `getAppAdKeywords` and `getAppAdCustomProductPages` with `dry_run`, report the estimate, then read them and the keywords of the most used page. The keyword list is ordered by observations and has no shares. Without a Marketing plan the calls return `marketing_required`: say so and ask for an ASO.dev Ads Intelligence export.
+
+### Track our share of the ad places
+
+```text
+Track our 10 main US keywords for Apple Ads Share of Voice in project <PROJECT_ID>,
+then compare this week with last week.
+```
+
+Expected actions: read `getAdsSovKeywordList`, show the additions and the places left, and call `updateAdsSovKeywordList` after approval. New keywords have data from one hour after they are added and no earlier, so a week-on-week comparison is possible only for keywords already tracked for two weeks. For those, call `getAppAdsShareOfVoice` once per week and report both ad places separately.
+
 ### Review paid and organic acquisition
 
 ```text

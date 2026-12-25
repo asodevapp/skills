@@ -3,7 +3,7 @@ name: competitor-analysis
 description: "Use when the user wants to analyze App Store or Google Play competitors: competitor metadata, keywords, screenshots, ratings, reviews, category rank, update cadence, IAP/subscriptions, In-App Events, CPP/ad patterns, ASO.dev App Info, App Clash, Spy, or competitor gap analysis."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # Competitor Analysis
@@ -16,7 +16,7 @@ For the App Store, use ASO.dev Data MCP `getCollectedKeywordSearchResults` for t
 
 For Google Play, compare named package IDs using their public listings in the target language and market, supplied screenshots/reviews, or dated Play rank observations from an identified source. Console MCP reads the connected app's listing, images and reviews. It cannot open another publisher’s private console. Data MCP Apple search, keyword popularity and chart tools cannot measure Play visibility. If only the user’s own acquisition export is available, use it to select terms for a subsequent competitor check and mark competitor positions as unknown.
 
-ASO.dev App Clash, Spy and Ads Intelligence exports can add historical creatives, localized metadata or paid placement evidence. Use only the fields supplied. A screenshot from one storefront is one observation; do not infer release cadence from a single version or campaign spend from seeing an ad.
+ASO.dev App Clash, Spy and Ads Intelligence exports can add historical creatives, localized metadata or paid placement evidence. With Marketing, Data MCP reads a competitor's ad keywords and ad pages directly (`apple-search-ads-intelligence`). Use only the fields supplied. A screenshot from one storefront is one observation; do not infer release cadence from a single version or campaign spend from seeing an ad.
 
 ## Data MCP quick reference
 
@@ -34,6 +34,9 @@ Credits are a snapshot from `tools/asodev-public-api.md`; current estimates and 
 | Competitor ranked keywords | `getAppKeywordRankingsCurrent` without keywords, paged by `cursor_id` | 6 per 250 keywords |
 | Competitor keyword momentum | `getAppKeywordRankingsMovers` (`growing` or `falling`) | up to 20 |
 | Who advertises on a term now | `getLiveKeywordSearchResults` with `include_ads: true` (Marketing) | 36, or 6 without ads |
+| Who advertised on terms over the last 7 to 90 days | `getKeywordAdvertisers` (Marketing): days in each ad place, not a share | 30 per keyword with ads |
+| Searches where a competitor's ads were seen | `getAppAdKeywords` (Marketing) | 100 per started 1,000 keywords |
+| Custom product pages in its ads, and their keywords | `getAppAdCustomProductPages`, then `getAppAdCustomProductPageKeywords` (Marketing) | 150 per app, then 100 per started 1,000 keywords |
 | Category rank history | `getAppRankingsHistory` | 3 per 25 rows |
 | Hourly chart movement after a release | `getAppChartHourlyHistory` with `app_ids` (Pro or Marketing) | 1 per 40 rows, rounded up per page |
 | Competitor complaints | `queryAppReviews` with `ratings: [1, 2]` | 9 per 100 reviews |
@@ -51,6 +54,7 @@ Compute these from the rows already collected, for one storefront and date.
 | Top-ten share | Each app's appearances across the top 10 of the target term set (`getCollectedKeywordSearchResults`), divided by the slots returned | Who owns the intent in this sample |
 | Momentum | Counts of growing and falling terms per competitor (`getAppKeywordRankingsMovers`, same period and limit) | Who is gaining |
 | Listing changes | `queryAppChangelog` for the competitor, matched to the dates of its rank or chart move (on Indie, dated `queryAppSummary` snapshots) | What a competitor changed before it moved |
+| Paid and organic overlap | The competitor's ad keywords (`getAppAdKeywords`) against its ranked set for the same storefront | Terms it pays for without an organic rank, and terms where it does both |
 | Release cadence | Releases per month from `queryAppTimeline`, per storefront | How often the competitor ships and whether storefronts lag |
 | Reply behavior | Share of low-star reviews with a reply (`queryAppReviews` with `has_reply`), with sample sizes | Reputation practice to match or beat |
 

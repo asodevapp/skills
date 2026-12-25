@@ -34,7 +34,7 @@ asodev-skills
 Version:
 
 ```text
-1.4.1
+1.5.0
 ```
 
 Description:

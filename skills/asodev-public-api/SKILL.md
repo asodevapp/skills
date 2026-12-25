@@ -3,7 +3,7 @@ name: asodev-public-api
 description: "Build a scheduled report, script or external integration with the ASO.dev Developer REST API using its OpenAPI contract, API keys, pagination, usage estimates and request IDs."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # ASO.dev Developer API
@@ -21,9 +21,9 @@ A scheduled report supports analysis only when its runs are comparable.
 
 - **Fix the frame.** One app ID, storefront and platform per series. Version the keyword set and the competitor IDs, and record the date each changed.
 - **Store observations.** Keep each row with its observation date, `meta.request_id` and run time. Store a checked-but-unranked result and a missing observation as different values.
-- **Typical series.** Ranks for the tracked set (`getAppKeywordRankingsHistory`), weekly gains and losses (`getAppKeywordRankingsMovers`), category rank (`getAppRankingsHistory`), competitor releases and field changes (`queryAppTimeline`, `queryAppChangelog` with `date_from` set to the previous run) and new low-star reviews (`queryAppReviews` with `ratings` and a date window). On Indie, where the history operations are not available, compare `queryAppSummary` snapshots between runs instead.
+- **Typical series.** Ranks for the tracked set (`getAppKeywordRankingsHistory`), weekly gains and losses (`getAppKeywordRankingsMovers`), category rank (`getAppRankingsHistory`), Apple Ads share of voice of the tracked terms (`getAppAdsShareOfVoice`, Marketing, one request per period because the answer has no days), competitor releases and field changes (`queryAppTimeline`, `queryAppChangelog` with `date_from` set to the previous run) and new low-star reviews (`queryAppReviews` with `ratings` and a date window). On Indie, where the history operations are not available, compare `queryAppSummary` snapshots between runs instead.
 - **Mark metadata changes.** `queryAppChangelog` and `queryAppTimeline` return the visible public fields per observed release, for your app and competitors. The owned keyword field is never public: log it from the team or from an ASO.dev Console MCP `get_editor_data` snapshot taken at release, so rank changes can be read against it.
-- **Budget.** Estimate one run with `dry_run=true`, multiply by the schedule and compare with the key's monthly cap. Keyword rank operations cost half for apps in the owner's active projects. The key allows 1,500 requests per minute, so a scheduled job is limited by credits, not by request count.
+- **Budget.** Estimate one run with `dry_run=true`, multiply by the schedule and compare with the key's monthly cap. Keyword rank operations and `getAppAdsShareOfVoice` cost half for apps in the owner's active projects. The key allows 1,500 requests per minute, so a scheduled job is limited by credits, not by request count.
 
 Report changes as observations against the previous comparable run. A rank change after a metadata release is a dated coincidence until ads, featuring and seasonality in the same window are checked.
 
@@ -36,6 +36,6 @@ Operations, prices snapshot, limits and error codes: `tools/asodev-public-api.md
 | Edit listings, reply to reviews, stage prices in the desktop app | ASO.dev Console MCP (`app-store-connect-mcp`) |
 | Large one-off dataset | Export from the ASO.dev app |
 
-Use a separate key per job with a monthly cap set in the dashboard. Data is for the team's internal workflows; reselling it or building a competing service is not allowed. When the user needs something the API does not offer (Apple Ads Share of Voice, Google Play ranks, App Store Connect analytics, store changes), say it is not in the current contract and propose the closest workflow.
+Use a separate key per job with a monthly cap set in the dashboard. Data is for the team's internal workflows; reselling it or building a competing service is not allowed. When the user needs something the API does not offer (Auction Insights, an advertiser's Apple Ads spend or bids, Google Play ranks, App Store Connect analytics, store changes), say it is not in the current contract and propose the closest workflow.
 
 For a conversational report, ASO.dev Data MCP at `https://mcp.aso.dev/mcp` exposes the data operations as tools with the same usage accounting. For a selected app’s listing, replies and store drafts, use ASO.dev Console MCP in the desktop app. Project inventory may contain Play package names, but the Developer API does not provide Google Play search ranks or store listing performance. For those metrics use Play-specific data supplied by the user.

@@ -3,7 +3,7 @@ name: keyword-research
 description: "Research and prioritize App Store or Google Play search terms using ranked keywords, Apple search popularity, competitors, Play Console search-term reports or uploaded CSVs."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # Keyword Research
@@ -46,6 +46,7 @@ Credits are a snapshot from `tools/asodev-public-api.md`; current estimates and 
 | Live results page, optionally with the ads above it | `getLiveKeywordSearchResults` (`include_ads: true` needs Marketing) | 6, or 36 with ads |
 | All keywords a competitor ranks for | `getAppKeywordRankingsCurrent` without keywords, paged by `cursor_id` | 6 per 250 keywords |
 | Rising terms of a competitor | `getAppKeywordRankingsMovers` (`growing`, 30 days) | up to 20 |
+| Searches where a competitor's Apple Ads were seen | `getAppAdKeywords` (Marketing) | 100 per started 1,000 keywords |
 | Own ranks for candidates | `getAppKeywordRankingsCurrent` with keywords | 2.6 per keyword, half for own apps |
 | Start tracking chosen terms | `updateKeywordList` after approval | 1 |
 

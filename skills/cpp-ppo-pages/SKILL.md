@@ -3,7 +3,7 @@ name: cpp-ppo-pages
 description: "Use when the user wants App Store Custom Product Pages, Product Page Optimization, A/B testing, conversion rate optimization, product page variants, screenshot/icon/app preview tests, campaign pages, keyword/ad alignment, or CPP/PPO drafts in ASO.dev."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # CPP, PPO, and Store Listing Tests
@@ -12,7 +12,7 @@ Use this for App Store Custom Product Pages, Product Page Optimization tests, pr
 
 ## MCP workflow
 
-1. Establish whether the request is for a targeted CPP or a randomized PPO treatment, then capture the app, existing page or test, locale, device, baseline and traffic source. For research, ASO.dev Data MCP can supply iOS ranks and popularity by storefront. It cannot identify the winning treatment.
+1. Establish whether the request is for a targeted CPP or a randomized PPO treatment, then capture the app, existing page or test, locale, device, baseline and traffic source. For research, ASO.dev Data MCP can supply iOS ranks and popularity by storefront. With Marketing, `getAppAdCustomProductPages` returns the custom product pages any app showed in its search ads, with screenshots and promotional text, and `getAppAdCustomProductPageKeywords` the searches of one page. It cannot identify the winning treatment.
 2. For media already in Apple's library, inspect `get_asset_library_data` and `get_asset_library_asset_details` via ASO.dev Console MCP. For an authorized placement, call `add_asset_library_assets_to_pages` with `confirmApply: true`, the exact `customProductPageId` or `treatmentId`, `assetIds` and explicit `locales`. Supply `customProductPageVersionId` for a CPP with multiple versions and `places` for a specific placement type or group. Defaults cover every page locale and the first compatible placement. Match the returned `page` and inspect `queued` and `dropped` per asset and locale before reporting staged edits. They remain in that page's screenshot editor until saved.
 3. The current catalog exposes asset placement on existing pages. For creating a page, writing promotional copy, assigning CPP keywords, configuring traffic or launching a test, prepare the needed values for App Store Connect unless the connected build explicitly exposes that operation. Keep these actions off the default listing editor.
 4. Use App Analytics test results or an export for treatment impressions, conversion, confidence and the comparison baseline. Record dates, eligibility and concurrent campaigns. A cross-page conversion difference between independently targeted campaigns cannot establish causal lift.
@@ -56,6 +56,7 @@ For an invoice app, a “scan receipts” ad group could open a CPP whose first 
 |---|---|
 | CPP inventory: page, locales, assets, assigned keywords, linked ad groups, status | App Store Connect or the ASO.dev CPP screen. `get_asset_library_asset_details` shows where an asset is placed |
 | Keyword assignment: each assigned keyword against the app's organic rank and the page's promise | ASO.dev Data MCP `getAppKeywordRankingsCurrent` with those `keywords` for the storefront |
+| Competitor ad pages: message, first screenshots, days seen and keywords | Data MCP `getAppAdCustomProductPages` (150 credits per app and country, Marketing) and `getAppAdCustomProductPageKeywords`. Days seen show use, not performance |
 | Default page baseline: the fields and screenshots a treatment is compared with | Console MCP `get_editor_data`, `get_apple_media_data` |
 | Page results: page views, downloads and conversion per page and source, with pages under the reporting threshold marked unavailable | App Analytics or an export |
 | Idle pages: pages with no traffic source and no keyword | The inventory against Apple Ads and campaign links |

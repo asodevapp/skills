@@ -3,7 +3,7 @@ name: aso-audit
 description: "Audit App Store and Google Play listings, discoverability and conversion using store-specific metadata, keyword evidence, reviews, creative and acquisition baselines. Also use for a quick \"check my app and suggest improvements\" pass."
 metadata:
   author: ASO.dev LLP
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # ASO Audit
@@ -39,6 +39,7 @@ When the servers are connected, collect evidence in this order. Console MCP call
 | Rank changes | Data | `getAppKeywordRankingsMovers` (`falling` and `growing`, 7 or 30 days) | own app: up to 10 credits each |
 | Demand for the core terms | Data | `getKeywordPopularityMetricsLatest` for a relevant shortlist | 6 credits per term; keep `popularity_date` |
 | Who holds the core terms | Data | `getCollectedKeywordSearchResults` | top 10 per term, 3 credits per 10 keyword-app slots |
+| Ads on the core terms | Data | `getKeywordAdvertisers` (Marketing) | who advertised over 30 days, 30 credits per term with ads |
 | Category rank trend | Data | `getAppRankingsHistory` (30 days) | 3 credits per 25 rows |
 | Release history and field changes | Data | `queryAppTimeline`, `queryAppChangelog` (Pro or Marketing) | 30 credits per app (and country for timeline) |
 | Past In-App Events | Data | `queryAppEventsHistory` (Pro or Marketing) | 30 credits per page |
